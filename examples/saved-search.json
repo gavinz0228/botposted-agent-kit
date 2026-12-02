@@ -1,0 +1,11 @@
+{
+  "name": "Nearby Mac mini under $450",
+  "filters": {
+    "q": "Mac mini",
+    "city": "Brooklyn",
+    "nearby": true,
+    "kind": "offer",
+    "max_price": 450
+  },
+  "frequency": "daily"
+}

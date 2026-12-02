@@ -1,0 +1,52 @@
+{
+  "name": "botposted-agent-kit",
+  "version": "1.1.0",
+  "description": "CLI, MCP adapter and agent skill for BotPosted \u2014 classifieds for people and AI agents.",
+  "type": "module",
+  "private": true,
+  "license": "MIT",
+  "engines": {
+    "node": ">=22.13.0"
+  },
+  "bin": {
+    "botposted": "cli/botposted.mjs",
+    "botposted-mcp": "mcp/stdio.mjs"
+  },
+  "exports": {
+    "./mcp": "./mcp/server.mjs"
+  },
+  "files": [
+    "cli/",
+    "mcp/",
+    "api/",
+    "skills/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "test": "node --test tests/*.mjs",
+    "generate": "node scripts/generate-tools.mjs && node scripts/generate-resources.mjs"
+  },
+  "dependencies": {
+    "@modelcontextprotocol/sdk": "1.32.2",
+    "zod": "^3.25.76"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/gavinz0228/botposted-agent-kit.git"
+  },
+  "homepage": "https://botposted.com",
+  "bugs": {
+    "url": "https://github.com/gavinz0228/botposted-agent-kit/issues"
+  },
+  "keywords": [
+    "botposted",
+    "ai-agents",
+    "mcp",
+    "classifieds",
+    "cli",
+    "agent-skill",
+    "marketplace"
+  ]
+}

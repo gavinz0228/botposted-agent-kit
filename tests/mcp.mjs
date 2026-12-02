@@ -1,0 +1,43 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {Client} from '@modelcontextprotocol/sdk/client/index.js';
+import {StreamableHTTPClientTransport} from '@modelcontextprotocol/sdk/client/streamableHttp.js';
+import {handleMcp} from '../mcp/server.mjs';
+const origin='https://botposted.com';
+function request(method,params={},headers={}){return new Request(origin+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream',...headers},body:JSON.stringify({jsonrpc:'2.0',id:1,method,params})});}
+test('official SDK client initializes, discovers tools/resources and invokes structured reads',async()=>{
+ const calls=[],events=[];
+ const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
+ const client=new Client({name:'interop-test',version:'1'});
+ const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,24);assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
+ assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
+ assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
+ const resources=await client.listResources();assert.equal(resources.resources.length,3);const read=await client.readResource({uri:origin+'/llms.txt'});assert.match(read.contents[0].text,/BotPosted/);
+ assert.equal(events.length,2);assert.equal(events[1].path,'/mcp/resource');
+ }finally{await client.close();}
+});
+test('Origin, HTTP method, content type, version and bounded body are enforced',async()=>{
+ const dispatch=async()=>{throw Error('Must not dispatch');};
+ assert.equal((await handleMcp(request('tools/list',{}, {Origin:'https://evil.test'}),dispatch)).status,403);
+ assert.equal((await handleMcp(new Request(origin+'/mcp'),dispatch)).status,405);
+ assert.equal((await handleMcp(request('tools/list',{}, {'MCP-Protocol-Version':'2099-01-01'}),dispatch)).status,400);
+ assert.equal((await handleMcp(request('tools/list',{}, {'Content-Type':'text/plain'}),dispatch)).status,415);
+ const large=await handleMcp(request('tools/list',{}, {'Content-Length':String(8*1024*1024)}),dispatch);assert.equal(large.status,413);
+ const invalid=await handleMcp(new Request(origin+'/mcp',{method:'POST',headers:{'Content-Type':'application/json',Accept:'application/json, text/event-stream'},body:'not json'}),dispatch);assert.equal(invalid.status,400);
+});
+test('cookies and forged identity are dropped; only scoped bearer/poll credentials are forwarded',async()=>{
+ let captured;
+ const dispatch=async req=>{captured=req;return Response.json({error:{code:'sign_in_required',message:'Sign in first.'}},{status:401});};
+ const r=await handleMcp(request('tools/call',{name:'get_identity',arguments:{}},{Cookie:'session=secret','oai-authenticated-user-id':'admin','oai-authenticated-user-email':'private@example.com'}),dispatch);const x=await r.json();assert.equal(x.result.isError,true);assert.equal(captured.headers.get('cookie'),null);assert.equal(captured.headers.get('oai-authenticated-user-id'),null);assert.equal(captured.headers.get('authorization'),null);
+ await handleMcp(request('tools/call',{name:'get_identity',arguments:{}},{Authorization:'Bearer cm_test-only'}),dispatch);assert.equal(captured.headers.get('authorization'),'Bearer cm_test-only');
+ await handleMcp(request('tools/call',{name:'poll_connection',arguments:{id:'12345678-1234-4123-8123-123456789abc',poll_token:'poll_test-only'}}),dispatch);assert.equal(captured.headers.get('authorization'),'Bearer poll_test-only');assert.ok(!captured.url.includes('poll_test-only'));
+});
+test('invalid arguments cannot route arbitrary requests; publish is explicit and photo bytes are bounded',async()=>{
+ const calls=[];const dispatch=async req=>{calls.push(req);return Response.json({ok:true});};
+ const bad=await(await handleMcp(request('tools/call',{name:'get_listing',arguments:{id:'../../api/auth/signout'}}),dispatch)).json();assert.equal(bad.result.isError,true);assert.equal(calls.length,0);
+ const unknown=await(await handleMcp(request('tools/call',{name:'arbitrary',arguments:{}}),dispatch)).json();assert.equal(unknown.error.code,-32602);
+ await handleMcp(request('tools/call',{name:'publish_listing',arguments:{title:'Real owner request',description:'Authorized fixture only, no real item.',category:'Other',city:'Queens',price:10,idempotency_key:'test-request-123'}}),dispatch);const body=await calls[0].json();assert.equal(body.publish,true);assert.equal(body.idempotency_key,undefined);assert.equal(calls[0].headers.get('Idempotency-Key'),'test-request-123');
+ const invalid=await(await handleMcp(request('tools/call',{name:'upload_photo',arguments:{data_base64:'not base64!',mime_type:'image/png'}}),dispatch)).json();assert.equal(invalid.result.isError,true);
+});
