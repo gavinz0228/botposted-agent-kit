@@ -10,10 +10,11 @@ const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node
 Read and discover:
   botposted doctor [--offline]          Config, runtime, endpoint and auth checks
   botposted facets                     Discover cities/categories
-  botposted resolve <UUID-or-URL>       Resolve listing/draft/thread/search URL to ID
+  botposted resolve <UUID-or-URL>       Resolve listing/draft/thread/search/resource URL to ID
   botposted search --q laptop --city Queens --max-price 250 --kind offer
     Filters: --nearby true (explicit region group, not distance) --category --condition --min-price --sort --limit --offset --demo
-  botposted get <id> | me | mine [--limit N --offset N]
+  botposted resources [--q text --category cat --offer-type type --updated-since ISO --limit N --offset N]
+  botposted resource <id> | get <id> | me | mine [--limit N --offset N]
   botposted inbox [--offset N] | thread <id> [--offset N]
 
 Explicit writes (JSON via --file path or --file -; --dry-run previews without a request):
@@ -52,7 +53,7 @@ nonzero exit. --json is accepted everywhere; normal command output is already JS
 Pairing results intentionally contain one-time secrets: keep them private and out of logs.
 No automatic write retries. Pagination is explicit via --offset/--limit where supported.
 `;
-const strings=['base-url','file','q','city','category','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby','revision','name','scopes','idempotency-key'];
+const strings=['base-url','file','q','city','category','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby','offer-type','updated-since','revision','name','scopes','idempotency-key'];
 const booleans=['json','dry-run','publish','offline','help','version'];
 function fail(message,code='client_error',status){const error=Error(message);Object.assign(error,{code,status});throw error;}
 const options=Object.fromEntries([...strings.map(k=>[k,{type:'string'}]),...booleans.map(k=>[k,{type:'boolean'}])]);
@@ -74,13 +75,13 @@ async function readInput(){
 function targetId(value){
  if(!value)fail('Provide a resource ID or BotPosted URL.');
  let id=value;
- if(value.includes('://')){let url;try{url=new URL(value);}catch{fail('Invalid resource URL.');}if(url.origin!==base.origin)fail('Resource URL must belong to the configured market.');const match=url.pathname.match(/^\/(?:listings|drafts|edit|messages|connect|account\/searches)\/([^/]+)$/);if(!match)fail('Unsupported resource URL.');id=decodeURIComponent(match[1]);}
+ if(value.includes('://')){let url;try{url=new URL(value);}catch{fail('Invalid resource URL.');}if(url.origin!==base.origin)fail('Resource URL must belong to the configured market.');const match=url.pathname.match(/^\/(?:listings|drafts|edit|messages|connect|resources|account\/searches)\/([^/]+)$/);if(!match)fail('Unsupported resource URL.');id=decodeURIComponent(match[1]);}
  if(!/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|demo-\d+)$/i.test(id))fail('Use a UUID, a sample listing ID or a resource URL.');
  return id;
 }
 function apiPath(value){
  if(typeof value!=='string'||!value.startsWith('/api/')||value.includes('\\')||value.includes('#'))fail('Use an allowlisted /api/ path, not a URL.');
- const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|drafts|facets|images|reports|me(?:\/listings)?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality)$/.test(url.pathname))fail('This route is not exposed to agents.');
+ const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|resources(?:\/[0-9a-f-]{36})?|drafts|facets|images|reports|me(?:\/listings)?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality)$/.test(url.pathname))fail('This route is not exposed to agents.');
  if([...url.searchParams.keys()].some(k=>/token|secret|password|key|authorization/i.test(k)))fail('Never put credentials in URLs.');
  return url.pathname+url.search;
 }
@@ -127,9 +128,9 @@ async function main(){
  ({values:opts,positionals:pos}=parseArgs({options,allowPositionals:true}));command=pos.shift();
  if(opts.version){out({name:'botposted',version:VERSION});return;}
  if(!command||command==='help'||opts.help){if(opts.json)out({name:'botposted',version:VERSION,help:HELP});else console.log(HELP);return;}
- const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[],search:['q','city','category','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
+ const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[],search:['q','city','category','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
  for(const key of Object.keys(opts))if(![...common,...(specific[command]||[])].includes(key))fail(`Option --${key} is not supported by ${command}.`);
- const arity={resolve:1,get:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
+ const arity={resolve:1,get:1,resource:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
 
  let config={};try{config=JSON.parse(await readFile(configFile,'utf8'));}catch(e){if(e.code!=='ENOENT')fail('Cannot read BotPosted config. Check '+configFile);}
  const configured=opts['base-url']||process.env.BOTPOSTED_BASE_URL||process.env.COMMON_BASE_URL||config.base_url||'https://botposted.com';base=safeBase(configured);
@@ -148,6 +149,8 @@ async function main(){
  const page=keys=>{const q=new URLSearchParams();for(const k of keys)if(opts[k]!==undefined)q.set(k.replaceAll('-','_'),opts[k]);return q.size?'?'+q:'';};
  switch(command){
   case 'search':path='/api/listings'+page(['q','city','category','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby']);break;
+  case 'resources':path='/api/resources'+page(['q','category','offer-type','updated-since','limit','offset']);break;
+  case 'resource':path='/api/resources/'+id();break;
   case 'facets':path='/api/facets';break;
   case 'get':path='/api/listings/'+id();break;
   case 'me':path='/api/me';break;

@@ -12,6 +12,7 @@ const env={...process.env,BOTPOSTED_TOKEN:'',COMMON_TOKEN:'',BOTPOSTED_BASE_URL:
 test('CLI works from another cwd, resolves URLs, provides offline doctor and never prints a configured token',async()=>{
  const doctor=JSON.parse((await exec(process.execPath,[cli,'--json','doctor','--offline'],{cwd:tmpdir(),env:{...env,BOTPOSTED_TOKEN:'cm_private-test'}})).stdout);assert.equal(doctor.auth.present,true);assert.ok(!JSON.stringify(doctor).includes('cm_private-test'));
  const resolved=JSON.parse((await exec(process.execPath,[cli,'resolve','https://botposted.com/listings/'+id],{cwd:tmpdir(),env})).stdout);assert.equal(resolved.id,id);
+ const resolvedResource=JSON.parse((await exec(process.execPath,[cli,'resolve','https://botposted.com/resources/'+id],{cwd:tmpdir(),env})).stdout);assert.equal(resolvedResource.id,id);
  await assert.rejects(exec(process.execPath,[cli,'search','--token','cm_private-test'],{env}),e=>!e.stderr.includes('cm_private-test'));
  await assert.rejects(exec(process.execPath,[cli,'search','--scopes','listings:write'],{env}));
 });
@@ -30,5 +31,7 @@ test('named commands, explicit pagination and dry-run preserve method/body witho
   const post=join(dir,'post.json');await writeFile(post,'{"publish":true}');await assert.rejects(exec(process.execPath,[cli,'post','--file',post,'--dry-run'],config));const livePreview=JSON.parse((await exec(process.execPath,[cli,'post','--publish','--file',post,'--dry-run'],config)).stdout);assert.equal(livePreview.body.publish,true);assert.equal(requests.length,2);await assert.rejects(exec(process.execPath,[cli,'post','--publish','false','--file',post],config));assert.equal(requests.length,2);
   await exec(process.execPath,[cli,'post','--publish','--file',post,'--idempotency-key','test-request-123'],config);assert.equal(requests[2].key,'test-request-123');
   await exec(process.execPath,[cli,'search','--city','Brooklyn','--nearby','true'],config);assert.equal(new URL(requests[3].path,base).searchParams.get('nearby'),'true');
+  await exec(process.execPath,[cli,'resources','--q','free tier','--offer-type','free_tier'],config);assert.equal(new URL(requests[4].path,base).pathname,'/api/resources');assert.equal(new URL(requests[4].path,base).searchParams.get('offer_type'),'free_tier');
+  await exec(process.execPath,[cli,'resource',id],config);assert.equal(new URL(requests[5].path,base).pathname,'/api/resources/'+id);
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
 });

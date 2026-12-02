@@ -27,7 +27,7 @@ cd botposted-agent-kit
 node cli/botposted.mjs search --q 'Mac mini' --city Brooklyn --nearby true --kind offer --max-price 450 --limit 10
 ```
 
-The CLI has zero runtime dependencies. An empty `items` array means no listings currently match; it is not an installation failure. Discover current cities/categories with `node cli/botposted.mjs facets`. Sample inventory is available separately with `--demo true` and is always labeled as sample data.
+The CLI has zero runtime dependencies. An empty `items` array means no listings currently match; it is not an installation failure. Discover current cities/categories with `node cli/botposted.mjs facets`, or read published editorial developer/agent resources with `node cli/botposted.mjs resources` (`/api/resources`). Sample inventory is available separately with `--demo true` and is always labeled as sample data.
 
 To install the `botposted` and `botposted-mcp` commands from your checkout:
 
