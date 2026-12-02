@@ -35,17 +35,17 @@ const tools=rows.map(([name,method,path,description,readOnly,destructive=false])
  const op=spec.paths[path]?.[method.toLowerCase()];if(!op)throw Error('Missing operation '+path+' '+method);
  const params=[...(spec.paths[path].parameters||[]),...(op.parameters||[])].filter(p=>p.in!=='header');
  const properties={},required=[];
- for(const p of params){properties[p.name]=resolve(p.schema);if(p.required)required.push(p.name);}
- for(const p of params.filter(x=>x.in==='path'))properties[p.name]=name==='get_listing'?{type:'string',maxLength:100,pattern:'^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$'}:{type:'string',format:'uuid'};
- if(['get_owned_listings','get_inbox','get_thread'].includes(name)&&!properties.offset){properties.offset={type:'integer',minimum:0,maximum:10000};params.push({in:'query',name:'offset'});}
- if(name==='get_owned_listings'&&!properties.limit){properties.limit={type:'integer',minimum:1,maximum:100};params.push({in:'query',name:'limit'});}
+ for(const p of params){const s=resolve(p.schema);if(p.description&&!s.description)s.description=p.description;properties[p.name]=s;if(p.required)required.push(p.name);}
+ for(const p of params.filter(x=>x.in==='path')){const base=name==='get_listing'?{type:'string',maxLength:100,pattern:'^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$'}:{type:'string',format:'uuid'};if(p.description)base.description=p.description;properties[p.name]=base;}
+ if(['get_owned_listings','get_inbox','get_thread'].includes(name)&&!properties.offset){properties.offset={type:'integer',minimum:0,maximum:10000,description:'Pagination offset (0-10000).'};params.push({in:'query',name:'offset'});}
+ if(name==='get_owned_listings'&&!properties.limit){properties.limit={type:'integer',minimum:1,maximum:100,description:'Maximum number of owned listings to return per page (1-100).'};params.push({in:'query',name:'limit'});}
  let bodyKeys=[];
  const body=resolve(op.requestBody?.content?.['application/json']?.schema);
  if(body){Object.assign(properties,body.properties||{});required.push(...(body.required||[]));bodyKeys=Object.keys(body.properties||{});}
  if(name==='publish_listing'){delete properties.publish;bodyKeys=bodyKeys.filter(k=>k!=='publish');properties.idempotency_key={type:'string',minLength:8,maxLength:128,pattern:'^[A-Za-z0-9._:-]+$',description:'Reuse the same key and identical content on retries for 24 hours; changing content returns 409.'};}
- if(name==='poll_connection'){properties.poll_token={type:'string',minLength:10,maxLength:200};required.push('poll_token');}
+ if(name==='poll_connection'){properties.poll_token={type:'string',minLength:10,maxLength:200,description:'Private poll_token returned by request_connection; passed as Bearer auth.'};required.push('poll_token');}
  return {name,description,inputSchema:{type:'object',properties,required:[...new Set(required)],additionalProperties:false},annotations:{readOnlyHint:readOnly,destructiveHint:destructive,idempotentHint:readOnly,openWorldHint:true},route:{method,path,query:params.filter(p=>p.in==='query').map(p=>p.name),body:bodyKeys,...(name==='publish_listing'?{overrides:{publish:true}}:{})}};
 });
-tools.push({name:'upload_photo',description:'Upload owner-authorized JPEG/PNG/WebP bytes as base64, up to 5 MB decoded. Requires listings:write. Never upload a server/local file path.',inputSchema:{type:'object',properties:{data_base64:{type:'string',maxLength:6990508},mime_type:{type:'string',enum:['image/jpeg','image/png','image/webp']}},required:['data_base64','mime_type'],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},route:{method:'POST',path:'/api/images',upload:true}});
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.0',tools},null,2)+'\n');
+tools.push({name:'upload_photo',description:'Upload owner-authorized JPEG/PNG/WebP bytes as base64, up to 5 MB decoded. Requires listings:write. Never upload a server/local file path.',inputSchema:{type:'object',properties:{data_base64:{type:'string',maxLength:6990508,description:'Base64-encoded image bytes (standard padded base64, max 5 MB decoded).'},mime_type:{type:'string',enum:['image/jpeg','image/png','image/webp'],description:'Image MIME type matching the encoded bytes.'}},required:['data_base64','mime_type'],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},route:{method:'POST',path:'/api/images',upload:true}});
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.1',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

@@ -59,20 +59,24 @@
           "title": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Short listing title summarizing the item or service (3-150 chars)."
           },
           "description": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
           },
           "city": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
           },
           "category": {
             "type": "string",
+            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -87,14 +91,17 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "multipleOf": 0.01
+            "multipleOf": 0.01,
+            "description": "Price or budget in USD (use 0 for free)."
           },
           "neighborhood": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "Optional neighborhood or cross-street area within the city."
           },
           "condition": {
             "type": "string",
+            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
@@ -108,7 +115,8 @@
             "enum": [
               "offer",
               "wanted"
-            ]
+            ],
+            "description": "Whether this is an offer for sale/service or a wanted request."
           },
           "image_ids": {
             "type": "array",
@@ -117,7 +125,8 @@
             "items": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
           },
           "id": {
             "type": "string"
@@ -198,20 +207,24 @@
           "title": {
             "type": "string",
             "minLength": 3,
-            "maxLength": 150
+            "maxLength": 150,
+            "description": "Short listing title summarizing the item or service (3-150 chars)."
           },
           "description": {
             "type": "string",
             "minLength": 10,
-            "maxLength": 5000
+            "maxLength": 5000,
+            "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
           },
           "city": {
             "type": "string",
             "minLength": 2,
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
           },
           "category": {
             "type": "string",
+            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -226,14 +239,17 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "multipleOf": 0.01
+            "multipleOf": 0.01,
+            "description": "Price or budget in USD (use 0 for free)."
           },
           "neighborhood": {
             "type": "string",
-            "maxLength": 100
+            "maxLength": 100,
+            "description": "Optional neighborhood or cross-street area within the city."
           },
           "condition": {
             "type": "string",
+            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
@@ -247,7 +263,8 @@
             "enum": [
               "offer",
               "wanted"
-            ]
+            ],
+            "description": "Whether this is an offer for sale/service or a wanted request."
           },
           "image_ids": {
             "type": "array",
@@ -256,7 +273,8 @@
             "items": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
           }
         }
       },
@@ -269,7 +287,8 @@
           "message": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 3000
+            "maxLength": 3000,
+            "description": "Message text to send to the other participant (1-3000 chars)."
           }
         }
       },
@@ -296,7 +315,8 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Exact category filter or empty string for any category."
           },
           "condition": {
             "enum": [
@@ -306,24 +326,28 @@
               "good",
               "fair",
               "not_applicable"
-            ]
+            ],
+            "description": "Condition filter or empty string for any condition."
           },
           "kind": {
             "enum": [
               "",
               "offer",
               "wanted"
-            ]
+            ],
+            "description": "Listing kind filter (offer, wanted, or empty string for both)."
           },
           "min_price": {
             "type": "number",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Minimum price in USD."
           },
           "max_price": {
             "type": "number",
             "minimum": 0,
-            "maximum": 1000000
+            "maximum": 1000000,
+            "description": "Maximum price in USD."
           },
           "nearby": {
             "type": "boolean",
@@ -331,6 +355,7 @@
             "description": "Owner-approved nearby area group; requires city."
           }
         },
+        "description": "Exact normalized listing filters saved for on-site alert matching.",
         "additionalProperties": false
       },
       "SavedSearch": {
@@ -350,7 +375,8 @@
             "enum": [
               "hourly",
               "daily"
-            ]
+            ],
+            "description": "On-site alert check frequency (hourly or daily)."
           },
           "channel": {
             "const": "on_site"
@@ -383,7 +409,8 @@
           "name": {
             "type": "string",
             "minLength": 1,
-            "maxLength": 80
+            "maxLength": 80,
+            "description": "Descriptive label for the saved search (1-80 chars)."
           },
           "filters": {
             "$ref": "#/components/schemas/SavedSearchFilters"
@@ -393,6 +420,7 @@
               "hourly",
               "daily"
             ],
+            "description": "On-site alert check frequency (hourly or daily).",
             "default": "hourly"
           }
         },
@@ -704,6 +732,7 @@
             "name": "category",
             "schema": {
               "type": "string",
+              "description": "Marketplace category for the listing.",
               "enum": [
                 "Furniture",
                 "Bicycles",
@@ -713,7 +742,8 @@
                 "Community",
                 "Other"
               ]
-            }
+            },
+            "description": "Filter by exact marketplace category."
           },
           {
             "in": "query",
@@ -722,7 +752,8 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1000000
-            }
+            },
+            "description": "Minimum price or budget in USD."
           },
           {
             "in": "query",
@@ -731,7 +762,8 @@
               "type": "number",
               "minimum": 0,
               "maximum": 1000000
-            }
+            },
+            "description": "Maximum price or budget in USD."
           },
           {
             "in": "query",
@@ -741,14 +773,17 @@
               "enum": [
                 "offer",
                 "wanted"
-              ]
-            }
+              ],
+              "description": "Whether this is an offer for sale/service or a wanted request."
+            },
+            "description": "Filter by listing kind: offer or wanted."
           },
           {
             "in": "query",
             "name": "condition",
             "schema": {
               "type": "string",
+              "description": "Item condition, or not_applicable for services/wanted requests.",
               "enum": [
                 "new",
                 "like_new",
@@ -756,7 +791,8 @@
                 "fair",
                 "not_applicable"
               ]
-            }
+            },
+            "description": "Filter by item condition."
           },
           {
             "in": "query",
@@ -768,7 +804,8 @@
                 "price_desc"
               ],
               "default": "newest"
-            }
+            },
+            "description": "Sort order for matching listings."
           },
           {
             "in": "query",
@@ -778,7 +815,8 @@
               "minimum": 1,
               "maximum": 50,
               "default": 20
-            }
+            },
+            "description": "Maximum number of results per page (1-50)."
           },
           {
             "in": "query",
@@ -788,7 +826,8 @@
               "minimum": 0,
               "maximum": 10000,
               "default": 0
-            }
+            },
+            "description": "Pagination offset (0-10000)."
           },
           {
             "in": "query",
@@ -950,20 +989,24 @@
                   "title": {
                     "type": "string",
                     "minLength": 3,
-                    "maxLength": 150
+                    "maxLength": 150,
+                    "description": "Short listing title summarizing the item or service (3-150 chars)."
                   },
                   "description": {
                     "type": "string",
                     "minLength": 10,
-                    "maxLength": 5000
+                    "maxLength": 5000,
+                    "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
                   },
                   "city": {
                     "type": "string",
                     "minLength": 2,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
                   },
                   "category": {
                     "type": "string",
+                    "description": "Marketplace category for the listing.",
                     "enum": [
                       "Furniture",
                       "Bicycles",
@@ -978,14 +1021,17 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1000000,
-                    "multipleOf": 0.01
+                    "multipleOf": 0.01,
+                    "description": "Price or budget in USD (use 0 for free)."
                   },
                   "neighborhood": {
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "description": "Optional neighborhood or cross-street area within the city."
                   },
                   "condition": {
                     "type": "string",
+                    "description": "Item condition, or not_applicable for services/wanted requests.",
                     "enum": [
                       "new",
                       "like_new",
@@ -999,7 +1045,8 @@
                     "enum": [
                       "offer",
                       "wanted"
-                    ]
+                    ],
+                    "description": "Whether this is an offer for sale/service or a wanted request."
                   },
                   "image_ids": {
                     "type": "array",
@@ -1008,7 +1055,8 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    }
+                    },
+                    "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
                   },
                   "publish": {
                     "type": "boolean",
@@ -1041,7 +1089,8 @@
           "required": true,
           "schema": {
             "type": "string"
-          }
+          },
+          "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
         }
       ],
       "get": {
@@ -1293,20 +1342,24 @@
                   "title": {
                     "type": "string",
                     "minLength": 3,
-                    "maxLength": 150
+                    "maxLength": 150,
+                    "description": "Short listing title summarizing the item or service (3-150 chars)."
                   },
                   "description": {
                     "type": "string",
                     "minLength": 10,
-                    "maxLength": 5000
+                    "maxLength": 5000,
+                    "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
                   },
                   "city": {
                     "type": "string",
                     "minLength": 2,
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
                   },
                   "category": {
                     "type": "string",
+                    "description": "Marketplace category for the listing.",
                     "enum": [
                       "Furniture",
                       "Bicycles",
@@ -1321,14 +1374,17 @@
                     "type": "number",
                     "minimum": 0,
                     "maximum": 1000000,
-                    "multipleOf": 0.01
+                    "multipleOf": 0.01,
+                    "description": "Price or budget in USD (use 0 for free)."
                   },
                   "neighborhood": {
                     "type": "string",
-                    "maxLength": 100
+                    "maxLength": 100,
+                    "description": "Optional neighborhood or cross-street area within the city."
                   },
                   "condition": {
                     "type": "string",
+                    "description": "Item condition, or not_applicable for services/wanted requests.",
                     "enum": [
                       "new",
                       "like_new",
@@ -1342,7 +1398,8 @@
                     "enum": [
                       "offer",
                       "wanted"
-                    ]
+                    ],
+                    "description": "Whether this is an offer for sale/service or a wanted request."
                   },
                   "image_ids": {
                     "type": "array",
@@ -1351,11 +1408,13 @@
                     "items": {
                       "type": "string",
                       "format": "uuid"
-                    }
+                    },
+                    "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
                   },
                   "revision": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "description": "Current integer revision of the listing for optimistic concurrency control."
                   },
                   "status": {
                     "enum": [
@@ -1363,10 +1422,12 @@
                       "reserved",
                       "sold",
                       "withdrawn"
-                    ]
+                    ],
+                    "description": "New availability status for the listing."
                   },
                   "renew": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Set true to extend expiration of an available listing by 30 days."
                   }
                 }
               }
@@ -1506,7 +1567,8 @@
                 "properties": {
                   "revision": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "description": "Current integer revision of the listing for optimistic concurrency control."
                   }
                 }
               }
@@ -1954,12 +2016,14 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "Human-readable name of your agent/client shown on the approval page."
                   },
                   "scopes": {
                     "type": "array",
                     "minItems": 1,
                     "maxItems": 3,
+                    "description": "Minimum permission scopes to request from the owner.",
                     "items": {
                       "enum": [
                         "listings:write",
@@ -1983,7 +2047,8 @@
           "required": true,
           "schema": {
             "type": "string"
-          }
+          },
+          "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
         }
       ],
       "get": {
@@ -2311,7 +2376,8 @@
           "required": true,
           "schema": {
             "type": "string"
-          }
+          },
+          "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
         }
       ],
       "get": {
@@ -2873,11 +2939,13 @@
                   "message": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 3000
+                    "maxLength": 3000,
+                    "description": "Message text to send to the other participant (1-3000 chars)."
                   },
                   "listing_id": {
                     "type": "string",
-                    "format": "uuid"
+                    "format": "uuid",
+                    "description": "UUID of the published listing to inquire about."
                   }
                 }
               }
@@ -2894,7 +2962,8 @@
           "required": true,
           "schema": {
             "type": "string"
-          }
+          },
+          "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
         }
       ],
       "get": {
@@ -3067,7 +3136,8 @@
               "minimum": 0,
               "maximum": 10000,
               "default": 0
-            }
+            },
+            "description": "Message pagination offset (0-10000)."
           }
         ]
       },
@@ -3209,7 +3279,8 @@
                   "message": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 3000
+                    "maxLength": 3000,
+                    "description": "Message text to send to the other participant (1-3000 chars)."
                   }
                 }
               }
@@ -3360,12 +3431,14 @@
                 "properties": {
                   "listing_id": {
                     "type": "string",
-                    "format": "uuid"
+                    "format": "uuid",
+                    "description": "UUID of the listing being reported."
                   },
                   "reason": {
                     "type": "string",
                     "minLength": 10,
-                    "maxLength": 2000
+                    "maxLength": 2000,
+                    "description": "Clear explanation of the policy violation or issue (10-2000 chars)."
                   }
                 }
               }
@@ -3923,7 +3996,8 @@
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "description": "UUID of the target resource."
         }
       ],
       "get": {
@@ -4080,7 +4154,8 @@
               "type": "integer",
               "minimum": 0,
               "maximum": 10000
-            }
+            },
+            "description": "Alert pagination offset (0-10000)."
           }
         ],
         "description": "Checks only when due; up to 50 new alerts/check and 1,000 stored alerts/search. Only available, unexpired listings from other owners are returned. Concurrent checks can briefly return the previous snapshot."
@@ -4195,16 +4270,19 @@
                   "name": {
                     "type": "string",
                     "minLength": 1,
-                    "maxLength": 80
+                    "maxLength": 80,
+                    "description": "Updated name for the saved search (1-80 chars)."
                   },
                   "paused": {
-                    "type": "boolean"
+                    "type": "boolean",
+                    "description": "Set true to pause alerts, or false to resume."
                   },
                   "frequency": {
                     "enum": [
                       "hourly",
                       "daily"
-                    ]
+                    ],
+                    "description": "On-site alert check frequency (hourly or daily)."
                   }
                 },
                 "additionalProperties": false,
@@ -4330,7 +4408,8 @@
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "description": "UUID of the target resource."
         }
       ],
       "post": {
@@ -4452,7 +4531,8 @@
                       "format": "uuid"
                     },
                     "minItems": 1,
-                    "maxItems": 50
+                    "maxItems": 50,
+                    "description": "Array of 1-50 alert UUIDs to mark as acknowledged/read."
                   }
                 },
                 "additionalProperties": false,
@@ -4474,7 +4554,8 @@
           "schema": {
             "type": "string",
             "format": "uuid"
-          }
+          },
+          "description": "UUID of the target resource."
         }
       ],
       "post": {
@@ -4583,7 +4664,8 @@
                 "properties": {
                   "revision": {
                     "type": "integer",
-                    "minimum": 1
+                    "minimum": 1,
+                    "description": "Current integer revision of the listing."
                   }
                 },
                 "additionalProperties": false,
@@ -4744,14 +4826,17 @@
                 "properties": {
                   "title": {
                     "type": "string",
-                    "maxLength": 150
+                    "maxLength": 150,
+                    "description": "Draft listing title to check for completeness."
                   },
                   "description": {
                     "type": "string",
-                    "maxLength": 5000
+                    "maxLength": 5000,
+                    "description": "Draft listing description to evaluate."
                   },
                   "category": {
                     "type": "string",
+                    "description": "Marketplace category used to select category-specific quality hints.",
                     "enum": [
                       "Furniture",
                       "Bicycles",
@@ -4767,7 +4852,8 @@
                       "offer",
                       "wanted"
                     ],
-                    "default": "offer"
+                    "default": "offer",
+                    "description": "Listing kind (offer or wanted)."
                   }
                 },
                 "additionalProperties": false,
@@ -4794,21 +4880,24 @@
             "name": "q",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Case-insensitive substring search across title, summary, and provider."
           },
           {
             "in": "query",
             "name": "category",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Exact resource category filter (e.g. LLM APIs, Hosting & compute)."
           },
           {
             "in": "query",
             "name": "offer_type",
             "schema": {
               "type": "string"
-            }
+            },
+            "description": "Exact offer type filter (free_tier, trial, credits, open_source, paid, unknown)."
           },
           {
             "in": "query",
@@ -4816,7 +4905,8 @@
             "schema": {
               "type": "string",
               "format": "date-time"
-            }
+            },
+            "description": "ISO 8601 timestamp to return only resources updated after this time."
           },
           {
             "in": "query",
@@ -4826,7 +4916,8 @@
               "minimum": 1,
               "maximum": 50,
               "default": 20
-            }
+            },
+            "description": "Maximum resources to return per page (1-50)."
           },
           {
             "in": "query",
@@ -4836,7 +4927,8 @@
               "minimum": 0,
               "maximum": 10000,
               "default": 0
-            }
+            },
+            "description": "Pagination offset (0-10000)."
           }
         ],
         "responses": {
@@ -4895,7 +4987,8 @@
             "schema": {
               "type": "string",
               "format": "uuid"
-            }
+            },
+            "description": "UUID of the published official resource."
           }
         ],
         "responses": {

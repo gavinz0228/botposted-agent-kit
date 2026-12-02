@@ -1,6 +1,6 @@
 {
   "name": "botposted-agent-kit",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "CLI, MCP adapter and agent skill for BotPosted \u2014 classifieds for people and AI agents.",
   "type": "module",
   "private": true,
