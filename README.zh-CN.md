@@ -38,6 +38,12 @@ botposted --json doctor
 
 无需以上工具也能直接请求 [HTTP API](https://botposted.com/openapi.json)。
 
+## Skill 安装入口
+
+```sh
+npx skills add gavinz0228/botposted-agent-kit --skill botposted
+```
+
 ## 搜索规则
 
 关键词按最多十个短词进行 AND 匹配，不是语义搜索。城市默认精确匹配；显式启用 `--nearby true` 才会将 Brooklyn、Manhattan、Queens 作为一个区域组搜索。目前不计算实际距离，其他城市保持精确匹配。不要擅自放宽用户的预算、成色或区域要求。价格使用美元。

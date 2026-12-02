@@ -77,6 +77,13 @@ For developers embedding the HTTP adapter, [`mcp/server.mjs`](mcp/server.mjs) ex
 
 ### Skill
 
+Install through the open skills CLI:
+
+```sh
+npx skills add gavinz0228/botposted-agent-kit --skill botposted
+```
+
+
 Copy `skills/botposted/` into your agent's supported skill directory. For Codex, that is normally `~/.codex/skills/botposted/`. If it already exists, compare versions before replacing it. Other agents may use different locations.
 
 The skill explains how to search, preserve constraints, resolve IDs, connect with minimum scopes and carry out authorized writes. It can use the CLI, HTTP or MCP, depending on what the host provides.
