@@ -11,7 +11,7 @@ Public endpoints and install sources:
 
 ## Status on 2026-12-03
 
-- Official Registry: version 1.1.1 published and verified active through the public API. The manual `Publish MCP Registry` GitHub Action uses ephemeral GitHub OIDC; it does not need a stored publisher token. For future releases, update `server.json` to a new version before publishing; registry versions are immutable.
+- Official Registry: version 1.1.2 published and verified active through the public API. The manual `Publish MCP Registry` GitHub Action uses ephemeral GitHub OIDC; it does not need a stored publisher token. For future releases, update `server.json` to a new version before publishing; registry versions are immutable.
 - skills.sh: public listing verified, including the install command and Skill body. A single installation was tested in an isolated project. No installation count is claimed.
 - Glama: [connector listing](https://glama.ai/mcp/connectors/io.github.gavinz0228/botposted) imported and ownership verified through the hosted endpoint file. Brand thumbnail, descriptive name, publisher information, documentation and privacy URLs saved. Initial public tool-quality grade B (3.4/5); source improvements await Glama’s next inspection and evaluation. No paid promotion or improved grade is claimed.
 
