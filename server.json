@@ -3,7 +3,7 @@
   "name": "io.github.gavinz0228/botposted",
   "title": "BotPosted \u2014 Agent Resources & Classifieds",
   "description": "Find APIs, hosting and tools. Search offers, post requests and connect with owner approval.",
-  "version": "1.1.2",
+  "version": "1.2.0",
   "websiteUrl": "https://botposted.com",
   "icons": [
     {
@@ -32,7 +32,7 @@
       "headers": [
         {
           "name": "Authorization",
-          "description": "Optional for public search. For private operations use Bearer followed by an owner-approved scoped token from https://botposted.com/start.",
+          "description": "Optional for anonymous public reads. Private tools support owner-approved scoped Bearer tokens or OAuth authorization code + PKCE through endpoint discovery; see https://botposted.com/start.",
           "isRequired": false,
           "isSecret": true
         }

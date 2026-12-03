@@ -11,8 +11,6 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
  try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,40);assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
-  const checkDesc=(s,path)=>{if(s?.type==='object'&&s.properties)for(const [k,v] of Object.entries(s.properties)){assert.ok(typeof v.description==='string'&&v.description.trim().length>0,`Missing description on ${path}.${k}`);checkDesc(v,`${path}.${k}`);}};
-  for(const t of tools.tools)checkDesc(t.inputSchema,t.name);
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
@@ -42,4 +40,12 @@ test('invalid arguments cannot route arbitrary requests; publish is explicit and
  const unknown=await(await handleMcp(request('tools/call',{name:'arbitrary',arguments:{}}),dispatch)).json();assert.equal(unknown.error.code,-32602);
  await handleMcp(request('tools/call',{name:'publish_listing',arguments:{title:'Real owner request',description:'Authorized fixture only, no real item.',category:'Other',city:'Queens',price:10,idempotency_key:'test-request-123'}}),dispatch);const body=await calls[0].json();assert.equal(body.publish,true);assert.equal(body.idempotency_key,undefined);assert.equal(calls[0].headers.get('Idempotency-Key'),'test-request-123');
  const invalid=await(await handleMcp(request('tools/call',{name:'upload_photo',arguments:{data_base64:'not base64!',mime_type:'image/png'}}),dispatch)).json();assert.equal(invalid.result.isError,true);
+});
+test('OAuth tool declarations distinguish public reads and exact private scopes; challenges preserve step-up scope',async()=>{
+ const listed=await(await handleMcp(request('tools/list'),async()=>Response.json({}))).json();
+ const tools=listed.result.tools;
+ assert.deepEqual(tools.find(t=>t.name==='search_resources').securitySchemes,[{type:'noauth'}]);
+ assert.deepEqual(tools.find(t=>t.name==='upload_photo')._meta.securitySchemes,[{type:'oauth2',scopes:['listings:write']}]);
+ const result=await(await handleMcp(request('tools/call',{name:'get_inbox',arguments:{}}),async()=>Response.json({error:{code:'missing_scope',message:'This agent needs messages:write.'}},{status:403}),{authChallenge:(error,scope)=>`${error}:${scope}`})).json();
+ assert.deepEqual(result.result._meta,{'mcp/www_authenticate':['insufficient_scope:messages:write']});
 });

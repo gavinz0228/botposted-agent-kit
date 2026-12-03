@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-const VERSION='1.1.2';
+const VERSION='1.2.0';
 const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node 22+)
 
 Read and discover:
@@ -53,7 +53,7 @@ Auth/config: BOTPOSTED_TOKEN, BOTPOSTED_POLL_TOKEN, BOTPOSTED_BASE_URL.
 COMMON_TOKEN / COMMON_POLL_TOKEN / COMMON_BASE_URL remain supported.
 Endpoint precedence: --base-url, env, ~/.config/botposted/config.json, botposted.com.
 Secrets are never accepted as flags. COMMON_HOST_ACCESS optionally supplies the original
-private Sites hosting credential. No OAuth, payment, moderator or human-confirmation bypass.
+private Sites hosting credential. No built-in OAuth login, payment, moderator or human-confirmation bypass.
 JSON success is API pass-through; errors: {"error":{"code","message","status"}} on stderr,
 nonzero exit. --json is accepted everywhere; normal command output is already JSON.
 Pairing results intentionally contain one-time secrets: keep them private and out of logs.

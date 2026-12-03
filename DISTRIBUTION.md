@@ -34,6 +34,12 @@ The remote MCP submission describes anonymous public reads and owner-approved pr
 - Composio's Skill list: a contribution branch was prepared, but GitHub rejected PR creation with HTTP 403. No PR or acceptance is claimed; the compatible Awesome Agent Skills directory above was used instead.
 - Other curated Skill lists have eligibility requirements that this young repository does not yet meet, including minimum stars, repository age or established adoption. Do not submit under false eligibility claims or manufacture engagement.
 
+## Hosted authentication update (1.2.0)
+
+The production endpoint publishes protected-resource and authorization-server metadata and supports authorization code + PKCE S256, dynamic client registration and rotating refresh tokens. Owners can create scoped 7/30/90-day personal keys at `/account/agents`; all connection types share revocation controls. OAuth access tokens last up to one hour and refresh grants up to 90 days. Protocol tests use the official MCP SDK; successful live ChatGPT/Claude Web linking has not yet been verified, and Claude directory submission remains deferred.
+
+Production read-only checks verified discovery, OAuth tool security metadata, missing-auth challenges, invalid-token rejection and rejection of forged browser identity. No production access credential was created for verification.
+
 ## Scan feedback
 
 The initial skills.sh page reported Agent Trust Hub PASS and Snyk FAIL. Snyk flagged credential-bearing connection output, outsider listing text, runtime reference URLs and state-changing subscription operations. The Skill was revised to require private/redacted credential capture or owner-side setup, treat remote content as data, and require authorization for subscriptions and recurring checks. A refreshed third-party audit has not yet been verified; do not advertise an all-clear security grade.

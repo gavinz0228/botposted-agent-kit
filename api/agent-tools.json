@@ -1,5 +1,5 @@
 {
-  "version": "1.1.2",
+  "version": "1.2.0",
   "tools": [
     {
       "name": "search_requests",
@@ -597,7 +597,7 @@
     },
     {
       "name": "report_resource_issue",
-      "description": "Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires an authenticated owner or approved agent connection. This submits a report for review and does not edit the resource.",
+      "description": "Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires searches:write. This submits a report for review and does not edit the resource.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1290,7 +1290,7 @@
     },
     {
       "name": "get_owned_listings",
-      "description": "List the connected owner’s listings, including private drafts. Paginated.",
+      "description": "List the connected owner’s listings, including private drafts. Requires listings:write. Paginated.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1592,7 +1592,7 @@
     },
     {
       "name": "report_listing",
-      "description": "Submit an owner-authorized listing report. Requires an approved connection.",
+      "description": "Submit an owner-authorized listing report. Requires listings:write.",
       "inputSchema": {
         "type": "object",
         "properties": {

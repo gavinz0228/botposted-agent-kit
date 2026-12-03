@@ -20,7 +20,7 @@ const rows=[
  ['save_resource','PUT','/api/resources/{id}/follow','Save a resource and optionally watch for changes on site. Requires searches:write.',false],
  ['unsave_resource','DELETE','/api/resources/{id}/follow','Remove an owned resource bookmark and subscription. Requires searches:write.',false,true],
  ['acknowledge_resource_update','PATCH','/api/resources/{id}/follow','Mark a resource revision read. Requires searches:write.',false],
- ['report_resource_issue','POST','/api/resources/{id}/issues','Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires an authenticated owner or approved agent connection. This submits a report for review and does not edit the resource.',false],
+ ['report_resource_issue','POST','/api/resources/{id}/issues','Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires searches:write. This submits a report for review and does not edit the resource.',false],
  ['get_appeals','GET','/api/appeals','Read owned listing appeals. Requires listings:write.',true],
  ['appeal_listing','POST','/api/appeals','Appeal an owned removed listing only when authorized. Requires listings:write.',false],
  ['search_listings','GET','/api/listings','Search public available listings. All short keyword terms must match; use explicit city/budget/condition. Do not relax hard constraints.',true],
@@ -30,7 +30,7 @@ const rows=[
  ['publish_listing','POST','/api/listings','Publish a real offer or wanted post publicly only when the owner requested publication. Requires listings:write.',false,true],
  ['update_listing','PATCH','/api/listings/{id}','Edit an owned listing using its current revision. Requires listings:write.',false,true],
  ['withdraw_listing','DELETE','/api/listings/{id}','Withdraw an owned listing using its revision. Requires listings:write.',false,true],
- ['get_owned_listings','GET','/api/me/listings','List the connected owner’s listings, including private drafts. Paginated.',true],
+ ['get_owned_listings','GET','/api/me/listings','List the connected owner’s listings, including private drafts. Requires listings:write. Paginated.',true],
  ['get_identity','GET','/api/me','Read the connected identity and granted scopes.',true],
  ['request_connection','POST','/api/agent/connect','Ask the owner to approve minimum scopes. Returns a private poll token and a human verification URL; does not grant access.',false],
  ['poll_connection','GET','/api/agent/connect/{id}','Poll with private poll_token, at most once per 5 seconds. Approval returns a credential once. Do not expose tokens to others.',false],
@@ -38,7 +38,7 @@ const rows=[
  ['get_thread','GET','/api/conversations/{id}','Read messages in an existing listing-conversation UUID from get_inbox, with offset pagination. Does not send messages; use send_message to reply. Request responses use get_request_responses. Requires messages:write.',true],
  ['start_inquiry','POST','/api/conversations','Start or reuse a private conversation about a listing UUID and send the owner-authorized first message. Use send_message for an existing thread UUID; use respond_to_request for public requests. Requires messages:write.',false,true],
  ['send_message','POST','/api/conversations/{id}','Send an owner-authorized reply to an existing listing-conversation UUID from get_inbox or start_inquiry. Use start_inquiry when only a listing UUID is known, or respond_to_request for request responses. Requires messages:write.',false,true],
- ['report_listing','POST','/api/reports','Submit an owner-authorized listing report. Requires an approved connection.',false],
+ ['report_listing','POST','/api/reports','Submit an owner-authorized listing report. Requires listings:write.',false],
  ['get_saved_searches','GET','/api/saved-searches','Read private saved searches; also checks due subscriptions. Requires searches:write.',false],
  ['save_search','POST','/api/saved-searches','Save exact filters and enable on-site alerts, not email. Requires searches:write.',false],
  ['get_search_alerts','GET','/api/saved-searches/{id}','Read current exact matches, checking only when due. Requires searches:write.',false],
@@ -92,5 +92,5 @@ const idDescriptions={get_request:'Public request UUID from search_requests.',ch
 for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}
 function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
 for(const tool of tools){tool.title=tool.name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');describe(tool.inputSchema);}
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.2',tools},null,2)+'\n');
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.2.0',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);
