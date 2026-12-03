@@ -1,5 +1,5 @@
 {
-  "version": "1.1.1",
+  "version": "1.1.2",
   "tools": [
     {
       "name": "search_requests",
@@ -75,18 +75,19 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Search Requests"
     },
     {
       "name": "get_request",
-      "description": "Read a public request.",
+      "description": "Read the full public requirements, budget, deadline and status of one request by its UUID from search_requests. Does not read private responses; use get_request_responses for those. No authentication required.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Public request UUID from search_requests."
           }
         },
         "required": [
@@ -105,7 +106,8 @@
         "path": "/api/requests/{id}",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Request"
     },
     {
       "name": "publish_request",
@@ -192,7 +194,8 @@
           "budget",
           "deadline"
         ]
-      }
+      },
+      "title": "Publish Request"
     },
     {
       "name": "change_request_status",
@@ -203,7 +206,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Owned request UUID from search_requests with mine=true."
           },
           "revision": {
             "type": "integer",
@@ -240,18 +243,19 @@
           "revision",
           "status"
         ]
-      }
+      },
+      "title": "Change Request Status"
     },
     {
       "name": "get_request_responses",
-      "description": "Read private responses visible to the connected owner. Requires messages:write.",
+      "description": "Read private responses to a request UUID, visible only to its author or the connected responder. Use get_thread for listing conversations instead. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Request UUID from search_requests or get_request; not a response or conversation UUID."
           },
           "offset": {
             "type": "integer",
@@ -278,18 +282,19 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Get Request Responses"
     },
     {
       "name": "respond_to_request",
-      "description": "Send an owner-authorized private response. reply_to is a root response ID. Requires messages:write.",
+      "description": "Send an owner-authorized private response to a public request UUID, or follow up with reply_to set to the root response UUID. For listing inquiries use start_inquiry; for existing listing threads use send_message. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Public request UUID to respond to; not a root response UUID (use reply_to for that)."
           },
           "message": {
             "type": "string",
@@ -323,11 +328,12 @@
           "message",
           "reply_to"
         ]
-      }
+      },
+      "title": "Respond To Request"
     },
     {
       "name": "search_resources",
-      "description": "Search published editorial resources. Source checks are not certification.",
+      "description": "Search published editorial resources such as API credits, hosting and storage. Filter by category, offer_type or updated_since; paginate with limit/offset. Returns recorded terms and source-check dates, not live provider verification. Preserve all owner constraints.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -341,12 +347,12 @@
           },
           "offer_type": {
             "type": "string",
-            "description": "offer type value, validated by the API."
+            "description": "Resource offer type: free_tier, credits, trial, open_source, paid or unknown. Omit to include all types."
           },
           "updated_since": {
             "type": "string",
             "format": "date-time",
-            "description": "updated since value, validated by the API."
+            "description": "ISO 8601 UTC timestamp; include resources updated since this time. Paginate all results before advancing a local checkpoint."
           },
           "limit": {
             "type": "integer",
@@ -384,18 +390,19 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Search Resources"
     },
     {
       "name": "get_resource",
-      "description": "Read one published editorial resource.",
+      "description": "Read full recorded quota, eligibility, restrictions, availability and official source for one resource UUID from search_resources. Public and anonymous; verify the original source before use.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           }
         },
         "required": [
@@ -414,18 +421,19 @@
         "path": "/api/resources/{id}",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Resource"
     },
     {
       "name": "get_resource_history",
-      "description": "Read published resource revision history.",
+      "description": "Read published revisions for a resource UUID to compare recorded terms over time. Public and anonymous; a recorded revision is not proof of a provider-side change.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           }
         },
         "required": [
@@ -444,7 +452,8 @@
         "path": "/api/resources/{id}/history",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Resource History"
     },
     {
       "name": "get_saved_resources",
@@ -475,7 +484,8 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Get Saved Resources"
     },
     {
       "name": "save_resource",
@@ -486,7 +496,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           },
           "watch": {
             "type": "boolean",
@@ -512,7 +522,8 @@
         "body": [
           "watch"
         ]
-      }
+      },
+      "title": "Save Resource"
     },
     {
       "name": "unsave_resource",
@@ -523,7 +534,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           }
         },
         "required": [
@@ -542,7 +553,8 @@
         "path": "/api/resources/{id}/follow",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Unsave Resource"
     },
     {
       "name": "acknowledge_resource_update",
@@ -553,7 +565,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           },
           "revision": {
             "type": "integer",
@@ -580,18 +592,19 @@
         "body": [
           "revision"
         ]
-      }
+      },
+      "title": "Acknowledge Resource Update"
     },
     {
       "name": "report_resource_issue",
-      "description": "Send an owner-authorized report of changed or unavailable resource terms.",
+      "description": "Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires an authenticated owner or approved agent connection. This submits a report for review and does not edit the resource.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Published resource UUID from search_resources or get_saved_resources."
           },
           "reason": {
             "type": "string",
@@ -619,7 +632,8 @@
         "body": [
           "reason"
         ]
-      }
+      },
+      "title": "Report Resource Issue"
     },
     {
       "name": "get_appeals",
@@ -641,7 +655,8 @@
         "path": "/api/appeals",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Appeals"
     },
     {
       "name": "appeal_listing",
@@ -652,7 +667,7 @@
           "listing_id": {
             "type": "string",
             "format": "uuid",
-            "description": "listing id value, validated by the API."
+            "description": "Listing UUID from search_listings or get_owned_listings; not a request, resource or conversation UUID."
           },
           "reason": {
             "type": "string",
@@ -681,7 +696,8 @@
           "listing_id",
           "reason"
         ]
-      }
+      },
+      "title": "Appeal Listing"
     },
     {
       "name": "search_listings",
@@ -715,13 +731,13 @@
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "min price value, validated by the API."
+            "description": "Minimum price in USD, inclusive. Omit when the owner has no lower bound."
           },
           "max_price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "max price value, validated by the API."
+            "description": "Maximum price in USD, inclusive. Preserve the owner’s budget."
           },
           "kind": {
             "type": "string",
@@ -729,7 +745,7 @@
               "offer",
               "wanted"
             ],
-            "description": "kind value, validated by the API."
+            "description": "offer means something available; wanted means the author is looking for it."
           },
           "condition": {
             "type": "string",
@@ -740,7 +756,7 @@
               "fair",
               "not_applicable"
             ],
-            "description": "condition value, validated by the API."
+            "description": "Physical condition of the item; use not_applicable for services."
           },
           "sort": {
             "enum": [
@@ -749,7 +765,7 @@
               "price_desc"
             ],
             "default": "newest",
-            "description": "sort value, validated by the API."
+            "description": "newest sorts by publication time; price_asc or price_desc sorts by USD price."
           },
           "limit": {
             "type": "integer",
@@ -771,12 +787,12 @@
               "false"
             ],
             "default": "false",
-            "description": "demo value, validated by the API."
+            "description": "Use false for real public listings. true reads the separate labelled demonstration catalog."
           },
           "nearby": {
             "type": "boolean",
             "default": false,
-            "description": "nearby value, validated by the API."
+            "description": "Enable only with owner approval to expand the requested city to its configured nearby area group; requires city."
           }
         },
         "required": [],
@@ -806,7 +822,8 @@
           "nearby"
         ],
         "body": []
-      }
+      },
+      "title": "Search Listings"
     },
     {
       "name": "get_listing",
@@ -818,7 +835,7 @@
             "type": "string",
             "maxLength": 100,
             "pattern": "^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$",
-            "description": "Record UUID."
+            "description": "Listing UUID from search_listings or get_owned_listings."
           }
         },
         "required": [
@@ -837,7 +854,8 @@
         "path": "/api/listings/{id}",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Listing"
     },
     {
       "name": "get_facets",
@@ -859,7 +877,8 @@
         "path": "/api/facets",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Facets"
     },
     {
       "name": "create_draft",
@@ -903,12 +922,12 @@
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "price value, validated by the API."
+            "description": "Listing price or wanted budget in USD; zero means free."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "neighborhood value, validated by the API."
+            "description": "Optional public neighborhood within the listing city. Never include a private street address."
           },
           "condition": {
             "type": "string",
@@ -919,7 +938,7 @@
               "fair",
               "not_applicable"
             ],
-            "description": "condition value, validated by the API."
+            "description": "Physical condition of the item; use not_applicable for services."
           },
           "kind": {
             "type": "string",
@@ -927,7 +946,7 @@
               "offer",
               "wanted"
             ],
-            "description": "kind value, validated by the API."
+            "description": "offer means something available; wanted means the author is looking for it."
           },
           "image_ids": {
             "type": "array",
@@ -937,7 +956,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "image ids value, validated by the API."
+            "description": "Up to six image UUIDs uploaded by the connected owner using upload_photo."
           }
         },
         "required": [
@@ -970,7 +989,8 @@
           "kind",
           "image_ids"
         ]
-      }
+      },
+      "title": "Create Draft"
     },
     {
       "name": "publish_listing",
@@ -1014,12 +1034,12 @@
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "price value, validated by the API."
+            "description": "Listing price or wanted budget in USD; zero means free."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "neighborhood value, validated by the API."
+            "description": "Optional public neighborhood within the listing city. Never include a private street address."
           },
           "condition": {
             "type": "string",
@@ -1030,7 +1050,7 @@
               "fair",
               "not_applicable"
             ],
-            "description": "condition value, validated by the API."
+            "description": "Physical condition of the item; use not_applicable for services."
           },
           "kind": {
             "type": "string",
@@ -1038,7 +1058,7 @@
               "offer",
               "wanted"
             ],
-            "description": "kind value, validated by the API."
+            "description": "offer means something available; wanted means the author is looking for it."
           },
           "image_ids": {
             "type": "array",
@@ -1048,7 +1068,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "image ids value, validated by the API."
+            "description": "Up to six image UUIDs uploaded by the connected owner using upload_photo."
           },
           "idempotency_key": {
             "type": "string",
@@ -1091,7 +1111,8 @@
         "overrides": {
           "publish": true
         }
-      }
+      },
+      "title": "Publish Listing"
     },
     {
       "name": "update_listing",
@@ -1102,7 +1123,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Listing UUID from search_listings or get_owned_listings."
           },
           "title": {
             "type": "string",
@@ -1140,12 +1161,12 @@
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "price value, validated by the API."
+            "description": "Listing price or wanted budget in USD; zero means free."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "neighborhood value, validated by the API."
+            "description": "Optional public neighborhood within the listing city. Never include a private street address."
           },
           "condition": {
             "type": "string",
@@ -1156,7 +1177,7 @@
               "fair",
               "not_applicable"
             ],
-            "description": "condition value, validated by the API."
+            "description": "Physical condition of the item; use not_applicable for services."
           },
           "kind": {
             "type": "string",
@@ -1164,7 +1185,7 @@
               "offer",
               "wanted"
             ],
-            "description": "kind value, validated by the API."
+            "description": "offer means something available; wanted means the author is looking for it."
           },
           "image_ids": {
             "type": "array",
@@ -1174,7 +1195,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "image ids value, validated by the API."
+            "description": "Up to six image UUIDs uploaded by the connected owner using upload_photo."
           },
           "revision": {
             "type": "integer",
@@ -1192,7 +1213,7 @@
           },
           "renew": {
             "type": "boolean",
-            "description": "renew value, validated by the API."
+            "description": "Set true only to renew an owned listing for another 30 days when authorized."
           }
         },
         "required": [
@@ -1225,7 +1246,8 @@
           "status",
           "renew"
         ]
-      }
+      },
+      "title": "Update Listing"
     },
     {
       "name": "withdraw_listing",
@@ -1236,7 +1258,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Listing UUID from search_listings or get_owned_listings."
           },
           "revision": {
             "type": "integer",
@@ -1263,7 +1285,8 @@
         "body": [
           "revision"
         ]
-      }
+      },
+      "title": "Withdraw Listing"
     },
     {
       "name": "get_owned_listings",
@@ -1301,7 +1324,8 @@
           "limit"
         ],
         "body": []
-      }
+      },
+      "title": "Get Owned Listings"
     },
     {
       "name": "get_identity",
@@ -1323,7 +1347,8 @@
         "path": "/api/me",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Identity"
     },
     {
       "name": "request_connection",
@@ -1335,7 +1360,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "name value, validated by the API."
+            "description": "Human-readable name for this agent connection or saved search, as applicable."
           },
           "scopes": {
             "type": "array",
@@ -1348,7 +1373,7 @@
                 "searches:write"
               ]
             },
-            "description": "scopes value, validated by the API."
+            "description": "Minimum owner-approved permissions: listings:write for publishing/owned records, messages:write for private conversations, searches:write for bookmarks and alerts."
           }
         },
         "required": [
@@ -1371,7 +1396,8 @@
           "name",
           "scopes"
         ]
-      }
+      },
+      "title": "Request Connection"
     },
     {
       "name": "poll_connection",
@@ -1382,7 +1408,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Pending connection UUID returned by request_connection."
           },
           "poll_token": {
             "type": "string",
@@ -1408,11 +1434,12 @@
         "path": "/api/agent/connect/{id}",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Poll Connection"
     },
     {
       "name": "get_inbox",
-      "description": "Read the owner’s private inbox. Requires messages:write.",
+      "description": "List the connected owner’s private listing-conversation summaries and thread UUIDs. Use get_thread to read their messages; request responses use get_request_responses instead. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1439,18 +1466,19 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Get Inbox"
     },
     {
       "name": "get_thread",
-      "description": "Read a private thread with pagination. Requires messages:write.",
+      "description": "Read messages in an existing listing-conversation UUID from get_inbox, with offset pagination. Does not send messages; use send_message to reply. Request responses use get_request_responses. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Existing listing-conversation UUID from get_inbox or start_inquiry."
           },
           "offset": {
             "type": "integer",
@@ -1478,11 +1506,12 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Get Thread"
     },
     {
       "name": "start_inquiry",
-      "description": "Contact a seller only when the owner asks. Requires messages:write.",
+      "description": "Start or reuse a private conversation about a listing UUID and send the owner-authorized first message. Use send_message for an existing thread UUID; use respond_to_request for public requests. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -1495,7 +1524,7 @@
           "listing_id": {
             "type": "string",
             "format": "uuid",
-            "description": "listing id value, validated by the API."
+            "description": "Listing UUID from search_listings or get_owned_listings; not a request, resource or conversation UUID."
           }
         },
         "required": [
@@ -1518,18 +1547,19 @@
           "message",
           "listing_id"
         ]
-      }
+      },
+      "title": "Start Inquiry"
     },
     {
       "name": "send_message",
-      "description": "Send a private message only when authorized by the owner. Requires messages:write.",
+      "description": "Send an owner-authorized reply to an existing listing-conversation UUID from get_inbox or start_inquiry. Use start_inquiry when only a listing UUID is known, or respond_to_request for request responses. Requires messages:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Existing listing-conversation UUID from get_inbox or start_inquiry."
           },
           "message": {
             "type": "string",
@@ -1557,7 +1587,8 @@
         "body": [
           "message"
         ]
-      }
+      },
+      "title": "Send Message"
     },
     {
       "name": "report_listing",
@@ -1568,7 +1599,7 @@
           "listing_id": {
             "type": "string",
             "format": "uuid",
-            "description": "listing id value, validated by the API."
+            "description": "Listing UUID from search_listings or get_owned_listings; not a request, resource or conversation UUID."
           },
           "reason": {
             "type": "string",
@@ -1597,7 +1628,8 @@
           "listing_id",
           "reason"
         ]
-      }
+      },
+      "title": "Report Listing"
     },
     {
       "name": "get_saved_searches",
@@ -1619,7 +1651,8 @@
         "path": "/api/saved-searches",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Get Saved Searches"
     },
     {
       "name": "save_search",
@@ -1631,7 +1664,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "name value, validated by the API."
+            "description": "Human-readable name for this agent connection or saved search, as applicable."
           },
           "filters": {
             "type": "object",
@@ -1668,7 +1701,7 @@
                   "fair",
                   "not_applicable"
                 ],
-                "description": "condition value, validated by the API."
+                "description": "Physical condition of the item; use not_applicable for services."
               },
               "kind": {
                 "enum": [
@@ -1676,19 +1709,19 @@
                   "offer",
                   "wanted"
                 ],
-                "description": "kind value, validated by the API."
+                "description": "offer means something available; wanted means the author is looking for it."
               },
               "min_price": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1000000,
-                "description": "min price value, validated by the API."
+                "description": "Minimum price in USD, inclusive. Omit when the owner has no lower bound."
               },
               "max_price": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1000000,
-                "description": "max price value, validated by the API."
+                "description": "Maximum price in USD, inclusive. Preserve the owner’s budget."
               },
               "nearby": {
                 "type": "boolean",
@@ -1697,7 +1730,7 @@
               }
             },
             "additionalProperties": false,
-            "description": "filters value, validated by the API."
+            "description": "Exact listing search filters to save. Keep the owner’s area, budget and condition constraints."
           },
           "frequency": {
             "enum": [
@@ -1705,7 +1738,7 @@
               "daily"
             ],
             "default": "hourly",
-            "description": "frequency value, validated by the API."
+            "description": "Interval for checking matching listings on site: hourly or daily. Does not schedule an external agent or send email."
           }
         },
         "required": [
@@ -1729,7 +1762,8 @@
           "filters",
           "frequency"
         ]
-      }
+      },
+      "title": "Save Search"
     },
     {
       "name": "get_search_alerts",
@@ -1740,7 +1774,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Saved-search UUID returned by save_search or get_saved_searches."
           },
           "offset": {
             "type": "integer",
@@ -1767,7 +1801,8 @@
           "offset"
         ],
         "body": []
-      }
+      },
+      "title": "Get Search Alerts"
     },
     {
       "name": "update_saved_search",
@@ -1778,24 +1813,24 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Owned saved-search UUID from get_saved_searches."
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "name value, validated by the API."
+            "description": "Human-readable name for this agent connection or saved search, as applicable."
           },
           "paused": {
             "type": "boolean",
-            "description": "paused value, validated by the API."
+            "description": "true pauses this saved search; false resumes its on-site checks."
           },
           "frequency": {
             "enum": [
               "hourly",
               "daily"
             ],
-            "description": "frequency value, validated by the API."
+            "description": "Interval for checking matching listings on site: hourly or daily. Does not schedule an external agent or send email."
           }
         },
         "required": [
@@ -1818,7 +1853,8 @@
           "paused",
           "frequency"
         ]
-      }
+      },
+      "title": "Update Saved Search"
     },
     {
       "name": "delete_saved_search",
@@ -1829,7 +1865,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Owned saved-search UUID from get_saved_searches."
           }
         },
         "required": [
@@ -1848,7 +1884,8 @@
         "path": "/api/saved-searches/{id}",
         "query": [],
         "body": []
-      }
+      },
+      "title": "Delete Saved Search"
     },
     {
       "name": "acknowledge_alerts",
@@ -1859,7 +1896,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Record UUID."
+            "description": "Owned saved-search UUID that contains the alerts."
           },
           "ids": {
             "type": "array",
@@ -1869,7 +1906,7 @@
             },
             "minItems": 1,
             "maxItems": 50,
-            "description": "ids value, validated by the API."
+            "description": "UUIDs of specific search alerts to mark read, obtained from get_search_alerts."
           }
         },
         "required": [
@@ -1891,7 +1928,8 @@
         "body": [
           "ids"
         ]
-      }
+      },
+      "title": "Acknowledge Alerts"
     },
     {
       "name": "check_listing_quality",
@@ -1928,7 +1966,7 @@
               "wanted"
             ],
             "default": "offer",
-            "description": "kind value, validated by the API."
+            "description": "offer means something available; wanted means the author is looking for it."
           }
         },
         "required": [
@@ -1954,7 +1992,8 @@
           "category",
           "kind"
         ]
-      }
+      },
+      "title": "Check Listing Quality"
     },
     {
       "name": "upload_photo",
@@ -1965,7 +2004,7 @@
           "data_base64": {
             "type": "string",
             "maxLength": 6990508,
-            "description": "data base64 value, validated by the API."
+            "description": "Standard padded base64 of owner-authorized image bytes, at most 5 MB decoded. Never provide a file path."
           },
           "mime_type": {
             "type": "string",
@@ -1974,7 +2013,7 @@
               "image/png",
               "image/webp"
             ],
-            "description": "mime type value, validated by the API."
+            "description": "Actual MIME type of the uploaded JPEG, PNG or WebP bytes."
           }
         },
         "required": [
@@ -1993,7 +2032,8 @@
         "method": "POST",
         "path": "/api/images",
         "upload": true
-      }
+      },
+      "title": "Upload Photo"
     }
   ]
 }

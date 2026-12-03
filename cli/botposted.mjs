@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-const VERSION='1.1.0';
+const VERSION='1.1.2';
 const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node 22+)
 
 Read and discover:

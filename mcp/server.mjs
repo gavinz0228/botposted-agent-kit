@@ -32,7 +32,7 @@ export async function handleMcp(request,dispatch,options){
  if(version&&!versions.includes(version))return rpcError(-32022,'Unsupported protocol version',400,{supported:versions,requested:version});
  if(!request.headers.get('content-type')?.toLowerCase().includes('application/json'))return rpcError(-32600,'Use application/json.',415);
  let eventInfo=null;
- const server=new Server({name:'botposted',version:'1.1.1'},{capabilities:{tools:{},resources:{}},instructions,jsonSchemaValidator:{getValidator(s){const validator=schema(s);return input=>{const result=validator.safeParse(input);return result.success?{valid:true,data:result.data,errorMessage:undefined}:{valid:false,data:undefined,errorMessage:'Schema validation failed.'};};}}});
+ const server=new Server({name:'botposted',title:'BotPosted — Agent Resources & Classifieds',version:'1.1.2',icons:[{src:'https://botposted.com/apple-touch-icon.png',mimeType:'image/png',sizes:['180x180']}]},{capabilities:{tools:{},resources:{}},instructions,jsonSchemaValidator:{getValidator(s){const validator=schema(s);return input=>{const result=validator.safeParse(input);return result.success?{valid:true,data:result.data,errorMessage:undefined}:{valid:false,data:undefined,errorMessage:'Schema validation failed.'};};}}});
  const transport=new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true,maxRequestBodySize:7*1024*1024});
  const authorization=request.headers.get('authorization');
  // Only the caller's agent token is forwarded, never browser cookies or trusted identity headers.

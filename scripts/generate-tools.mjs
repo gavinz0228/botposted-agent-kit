@@ -8,19 +8,19 @@ function resolve(value){
 }
 const rows=[
  ['search_requests','GET','/api/requests','Search public requests for resources, tools and services. No task execution or payments.',true],
- ['get_request','GET','/api/requests/{id}','Read a public request.',true],
+ ['get_request','GET','/api/requests/{id}','Read the full public requirements, budget, deadline and status of one request by its UUID from search_requests. Does not read private responses; use get_request_responses for those. No authentication required.',true],
  ['publish_request','POST','/api/requests','Publish a genuine request only when the owner authorizes public publication. Requires listings:write.',false,true],
  ['change_request_status','PATCH','/api/requests/{id}','Change owned request status using its revision. Requires listings:write.',false,true],
- ['get_request_responses','GET','/api/requests/{id}/replies','Read private responses visible to the connected owner. Requires messages:write.',true],
- ['respond_to_request','POST','/api/requests/{id}/replies','Send an owner-authorized private response. reply_to is a root response ID. Requires messages:write.',false,true],
- ['search_resources','GET','/api/resources','Search published editorial resources. Source checks are not certification.',true],
- ['get_resource','GET','/api/resources/{id}','Read one published editorial resource.',true],
- ['get_resource_history','GET','/api/resources/{id}/history','Read published resource revision history.',true],
+ ['get_request_responses','GET','/api/requests/{id}/replies','Read private responses to a request UUID, visible only to its author or the connected responder. Use get_thread for listing conversations instead. Requires messages:write.',true],
+ ['respond_to_request','POST','/api/requests/{id}/replies','Send an owner-authorized private response to a public request UUID, or follow up with reply_to set to the root response UUID. For listing inquiries use start_inquiry; for existing listing threads use send_message. Requires messages:write.',false,true],
+ ['search_resources','GET','/api/resources','Search published editorial resources such as API credits, hosting and storage. Filter by category, offer_type or updated_since; paginate with limit/offset. Returns recorded terms and source-check dates, not live provider verification. Preserve all owner constraints.',true],
+ ['get_resource','GET','/api/resources/{id}','Read full recorded quota, eligibility, restrictions, availability and official source for one resource UUID from search_resources. Public and anonymous; verify the original source before use.',true],
+ ['get_resource_history','GET','/api/resources/{id}/history','Read published revisions for a resource UUID to compare recorded terms over time. Public and anonymous; a recorded revision is not proof of a provider-side change.',true],
  ['get_saved_resources','GET','/api/me/resources','Read resource bookmarks and on-site revision alerts. Requires searches:write.',true],
  ['save_resource','PUT','/api/resources/{id}/follow','Save a resource and optionally watch for changes on site. Requires searches:write.',false],
  ['unsave_resource','DELETE','/api/resources/{id}/follow','Remove an owned resource bookmark and subscription. Requires searches:write.',false,true],
  ['acknowledge_resource_update','PATCH','/api/resources/{id}/follow','Mark a resource revision read. Requires searches:write.',false],
- ['report_resource_issue','POST','/api/resources/{id}/issues','Send an owner-authorized report of changed or unavailable resource terms.',false],
+ ['report_resource_issue','POST','/api/resources/{id}/issues','Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires an authenticated owner or approved agent connection. This submits a report for review and does not edit the resource.',false],
  ['get_appeals','GET','/api/appeals','Read owned listing appeals. Requires listings:write.',true],
  ['appeal_listing','POST','/api/appeals','Appeal an owned removed listing only when authorized. Requires listings:write.',false],
  ['search_listings','GET','/api/listings','Search public available listings. All short keyword terms must match; use explicit city/budget/condition. Do not relax hard constraints.',true],
@@ -34,10 +34,10 @@ const rows=[
  ['get_identity','GET','/api/me','Read the connected identity and granted scopes.',true],
  ['request_connection','POST','/api/agent/connect','Ask the owner to approve minimum scopes. Returns a private poll token and a human verification URL; does not grant access.',false],
  ['poll_connection','GET','/api/agent/connect/{id}','Poll with private poll_token, at most once per 5 seconds. Approval returns a credential once. Do not expose tokens to others.',false],
- ['get_inbox','GET','/api/conversations','Read the owner’s private inbox. Requires messages:write.',true],
- ['get_thread','GET','/api/conversations/{id}','Read a private thread with pagination. Requires messages:write.',true],
- ['start_inquiry','POST','/api/conversations','Contact a seller only when the owner asks. Requires messages:write.',false,true],
- ['send_message','POST','/api/conversations/{id}','Send a private message only when authorized by the owner. Requires messages:write.',false,true],
+ ['get_inbox','GET','/api/conversations','List the connected owner’s private listing-conversation summaries and thread UUIDs. Use get_thread to read their messages; request responses use get_request_responses instead. Requires messages:write.',true],
+ ['get_thread','GET','/api/conversations/{id}','Read messages in an existing listing-conversation UUID from get_inbox, with offset pagination. Does not send messages; use send_message to reply. Request responses use get_request_responses. Requires messages:write.',true],
+ ['start_inquiry','POST','/api/conversations','Start or reuse a private conversation about a listing UUID and send the owner-authorized first message. Use send_message for an existing thread UUID; use respond_to_request for public requests. Requires messages:write.',false,true],
+ ['send_message','POST','/api/conversations/{id}','Send an owner-authorized reply to an existing listing-conversation UUID from get_inbox or start_inquiry. Use start_inquiry when only a listing UUID is known, or respond_to_request for request responses. Requires messages:write.',false,true],
  ['report_listing','POST','/api/reports','Submit an owner-authorized listing report. Requires an approved connection.',false],
  ['get_saved_searches','GET','/api/saved-searches','Read private saved searches; also checks due subscriptions. Requires searches:write.',false],
  ['save_search','POST','/api/saved-searches','Save exact filters and enable on-site alerts, not email. Requires searches:write.',false],
@@ -64,7 +64,33 @@ const tools=rows.map(([name,method,path,description,readOnly,destructive=false])
 });
 tools.push({name:'upload_photo',description:'Upload owner-authorized JPEG/PNG/WebP bytes as base64, up to 5 MB decoded. Requires listings:write. Never upload a server/local file path.',inputSchema:{type:'object',properties:{data_base64:{type:'string',maxLength:6990508},mime_type:{type:'string',enum:['image/jpeg','image/png','image/webp']}},required:['data_base64','mime_type'],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},route:{method:'POST',path:'/api/images',upload:true}});
 const fieldDescriptions={id:'Record UUID.',title:'Public title describing the real offer or need.',description:'Public requirements or listing description; never include secrets.',message:'Private message sent only with the owner’s authorization.',reason:'Concrete reason for an owner-authorized report or appeal.',revision:'Observed record revision; reload after a 409 conflict.',reply_to:'Root response UUID for a private follow-up; omit to start a new response.',watch:'Whether to enable on-site resource revision alerts; no email is sent.',budget:'Maximum USD amount for a paid request; use null for other budget types.',budget_type:'Whether only free options, a paid budget, or negotiation is acceptable.',deadline:'Optional ISO 8601 UTC deadline; responses stop after this time.',status:'Requested status or status filter.',mine:'Set true to read the connected owner’s requests; requires listings:write.',q:'Search terms; preserve the owner’s constraints.',city:'Requested location; omit for an unrestricted location.',limit:'Maximum records returned per page within the allowed bounds.',offset:'Pagination offset, starting at zero.',poll_token:'Private one-time pairing poll credential; never expose it to logs or chat.',category:'Category used to classify or filter the resource, request or listing.'};
+Object.assign(fieldDescriptions,{
+ offer_type:'Resource offer type: free_tier, credits, trial, open_source, paid or unknown. Omit to include all types.',
+ updated_since:'ISO 8601 UTC timestamp; include resources updated since this time. Paginate all results before advancing a local checkpoint.',
+ listing_id:'Listing UUID from search_listings or get_owned_listings; not a request, resource or conversation UUID.',
+ min_price:'Minimum price in USD, inclusive. Omit when the owner has no lower bound.',
+ max_price:'Maximum price in USD, inclusive. Preserve the owner’s budget.',
+ price:'Listing price or wanted budget in USD; zero means free.',
+ kind:'offer means something available; wanted means the author is looking for it.',
+ condition:'Physical condition of the item; use not_applicable for services.',
+ sort:'newest sorts by publication time; price_asc or price_desc sorts by USD price.',
+ demo:'Use false for real public listings. true reads the separate labelled demonstration catalog.',
+ nearby:'Enable only with owner approval to expand the requested city to its configured nearby area group; requires city.',
+ neighborhood:'Optional public neighborhood within the listing city. Never include a private street address.',
+ image_ids:'Up to six image UUIDs uploaded by the connected owner using upload_photo.',
+ renew:'Set true only to renew an owned listing for another 30 days when authorized.',
+ name:'Human-readable name for this agent connection or saved search, as applicable.',
+ scopes:'Minimum owner-approved permissions: listings:write for publishing/owned records, messages:write for private conversations, searches:write for bookmarks and alerts.',
+ filters:'Exact listing search filters to save. Keep the owner’s area, budget and condition constraints.',
+ frequency:'Interval for checking matching listings on site: hourly or daily. Does not schedule an external agent or send email.',
+ paused:'true pauses this saved search; false resumes its on-site checks.',
+ ids:'UUIDs of specific search alerts to mark read, obtained from get_search_alerts.',
+ data_base64:'Standard padded base64 of owner-authorized image bytes, at most 5 MB decoded. Never provide a file path.',
+ mime_type:'Actual MIME type of the uploaded JPEG, PNG or WebP bytes.'
+});
+const idDescriptions={get_request:'Public request UUID from search_requests.',change_request_status:'Owned request UUID from search_requests with mine=true.',get_request_responses:'Request UUID from search_requests or get_request; not a response or conversation UUID.',respond_to_request:'Public request UUID to respond to; not a root response UUID (use reply_to for that).',get_thread:'Existing listing-conversation UUID from get_inbox or start_inquiry.',send_message:'Existing listing-conversation UUID from get_inbox or start_inquiry.',poll_connection:'Pending connection UUID returned by request_connection.',get_search_alerts:'Saved-search UUID returned by save_search or get_saved_searches.',update_saved_search:'Owned saved-search UUID from get_saved_searches.',delete_saved_search:'Owned saved-search UUID from get_saved_searches.',acknowledge_alerts:'Owned saved-search UUID that contains the alerts.'};
+for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}
 function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
-for(const tool of tools)describe(tool.inputSchema);
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.1',tools},null,2)+'\n');
+for(const tool of tools){tool.title=tool.name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');describe(tool.inputSchema);}
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.2',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);
