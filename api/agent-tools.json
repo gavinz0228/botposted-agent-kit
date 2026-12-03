@@ -2,6 +2,688 @@
   "version": "1.1.1",
   "tools": [
     {
+      "name": "search_requests",
+      "description": "Search public requests for resources, tools and services. No task execution or payments.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search terms; preserve the owner’s constraints."
+          },
+          "category": {
+            "enum": [
+              "resource",
+              "tool",
+              "service"
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
+          },
+          "city": {
+            "type": "string",
+            "description": "Requested location; omit for an unrestricted location."
+          },
+          "status": {
+            "enum": [
+              "open",
+              "solved",
+              "closed",
+              "all"
+            ],
+            "default": "open",
+            "description": "Requested status or status filter."
+          },
+          "mine": {
+            "enum": [
+              "true",
+              "false"
+            ],
+            "description": "Set true to read the connected owner’s requests; requires listings:write."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "description": "Maximum records returned per page within the allowed bounds."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Pagination offset, starting at zero."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/requests",
+        "query": [
+          "q",
+          "category",
+          "city",
+          "status",
+          "mine",
+          "limit",
+          "offset"
+        ],
+        "body": []
+      }
+    },
+    {
+      "name": "get_request",
+      "description": "Read a public request.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/requests/{id}",
+        "query": [],
+        "body": []
+      }
+    },
+    {
+      "name": "publish_request",
+      "description": "Publish a genuine request only when the owner authorizes public publication. Requires listings:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "minLength": 3,
+            "maxLength": 150,
+            "description": "Public title describing the real offer or need."
+          },
+          "description": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 5000,
+            "description": "Public requirements or listing description; never include secrets."
+          },
+          "category": {
+            "enum": [
+              "resource",
+              "tool",
+              "service"
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
+          },
+          "city": {
+            "type": "string",
+            "maxLength": 100,
+            "description": "Requested location; omit for an unrestricted location."
+          },
+          "budget_type": {
+            "enum": [
+              "free",
+              "paid",
+              "negotiable"
+            ],
+            "description": "Whether only free options, a paid budget, or negotiation is acceptable."
+          },
+          "budget": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1000000,
+            "multipleOf": 0.01,
+            "description": "Maximum USD amount for a paid request; use null for other budget types."
+          },
+          "deadline": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "format": "date-time",
+            "description": "Optional ISO 8601 UTC deadline; responses stop after this time."
+          }
+        },
+        "required": [
+          "title",
+          "description",
+          "category",
+          "budget_type"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "POST",
+        "path": "/api/requests",
+        "query": [],
+        "body": [
+          "title",
+          "description",
+          "category",
+          "city",
+          "budget_type",
+          "budget",
+          "deadline"
+        ]
+      }
+    },
+    {
+      "name": "change_request_status",
+      "description": "Change owned request status using its revision. Requires listings:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Observed record revision; reload after a 409 conflict."
+          },
+          "status": {
+            "enum": [
+              "open",
+              "solved",
+              "closed"
+            ],
+            "description": "Requested status or status filter."
+          }
+        },
+        "required": [
+          "id",
+          "revision",
+          "status"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "PATCH",
+        "path": "/api/requests/{id}",
+        "query": [],
+        "body": [
+          "revision",
+          "status"
+        ]
+      }
+    },
+    {
+      "name": "get_request_responses",
+      "description": "Read private responses visible to the connected owner. Requires messages:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Pagination offset, starting at zero."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/requests/{id}/replies",
+        "query": [
+          "offset"
+        ],
+        "body": []
+      }
+    },
+    {
+      "name": "respond_to_request",
+      "description": "Send an owner-authorized private response. reply_to is a root response ID. Requires messages:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "message": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 3000,
+            "description": "Private message sent only with the owner’s authorization."
+          },
+          "reply_to": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Root response UUID for a private follow-up; omit to start a new response."
+          }
+        },
+        "required": [
+          "id",
+          "message"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "POST",
+        "path": "/api/requests/{id}/replies",
+        "query": [],
+        "body": [
+          "message",
+          "reply_to"
+        ]
+      }
+    },
+    {
+      "name": "search_resources",
+      "description": "Search published editorial resources. Source checks are not certification.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "description": "Search terms; preserve the owner’s constraints."
+          },
+          "category": {
+            "type": "string",
+            "description": "Category used to classify or filter the resource, request or listing."
+          },
+          "offer_type": {
+            "type": "string",
+            "description": "offer type value, validated by the API."
+          },
+          "updated_since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "updated since value, validated by the API."
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 20,
+            "description": "Maximum records returned per page within the allowed bounds."
+          },
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "default": 0,
+            "description": "Pagination offset, starting at zero."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/resources",
+        "query": [
+          "q",
+          "category",
+          "offer_type",
+          "updated_since",
+          "limit",
+          "offset"
+        ],
+        "body": []
+      }
+    },
+    {
+      "name": "get_resource",
+      "description": "Read one published editorial resource.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/resources/{id}",
+        "query": [],
+        "body": []
+      }
+    },
+    {
+      "name": "get_resource_history",
+      "description": "Read published resource revision history.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/resources/{id}/history",
+        "query": [],
+        "body": []
+      }
+    },
+    {
+      "name": "get_saved_resources",
+      "description": "Read resource bookmarks and on-site revision alerts. Requires searches:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "offset": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 10000,
+            "description": "Pagination offset, starting at zero."
+          }
+        },
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/me/resources",
+        "query": [
+          "offset"
+        ],
+        "body": []
+      }
+    },
+    {
+      "name": "save_resource",
+      "description": "Save a resource and optionally watch for changes on site. Requires searches:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "watch": {
+            "type": "boolean",
+            "description": "Whether to enable on-site resource revision alerts; no email is sent."
+          }
+        },
+        "required": [
+          "id",
+          "watch"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "PUT",
+        "path": "/api/resources/{id}/follow",
+        "query": [],
+        "body": [
+          "watch"
+        ]
+      }
+    },
+    {
+      "name": "unsave_resource",
+      "description": "Remove an owned resource bookmark and subscription. Requires searches:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "DELETE",
+        "path": "/api/resources/{id}/follow",
+        "query": [],
+        "body": []
+      }
+    },
+    {
+      "name": "acknowledge_resource_update",
+      "description": "Mark a resource revision read. Requires searches:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "revision": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Observed record revision; reload after a 409 conflict."
+          }
+        },
+        "required": [
+          "id",
+          "revision"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "PATCH",
+        "path": "/api/resources/{id}/follow",
+        "query": [],
+        "body": [
+          "revision"
+        ]
+      }
+    },
+    {
+      "name": "report_resource_issue",
+      "description": "Send an owner-authorized report of changed or unavailable resource terms.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "Record UUID."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 1500,
+            "description": "Concrete reason for an owner-authorized report or appeal."
+          }
+        },
+        "required": [
+          "id",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "POST",
+        "path": "/api/resources/{id}/issues",
+        "query": [],
+        "body": [
+          "reason"
+        ]
+      }
+    },
+    {
+      "name": "get_appeals",
+      "description": "Read owned listing appeals. Requires listings:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {},
+        "required": [],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "idempotentHint": true,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "GET",
+        "path": "/api/appeals",
+        "query": [],
+        "body": []
+      }
+    },
+    {
+      "name": "appeal_listing",
+      "description": "Appeal an owned removed listing only when authorized. Requires listings:write.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "listing_id": {
+            "type": "string",
+            "format": "uuid",
+            "description": "listing id value, validated by the API."
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 10,
+            "maxLength": 2000,
+            "description": "Concrete reason for an owner-authorized report or appeal."
+          }
+        },
+        "required": [
+          "listing_id",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": true
+      },
+      "route": {
+        "method": "POST",
+        "path": "/api/appeals",
+        "query": [],
+        "body": [
+          "listing_id",
+          "reason"
+        ]
+      }
+    },
+    {
       "name": "search_listings",
       "description": "Search public available listings. All short keyword terms must match; use explicit city/budget/condition. Do not relax hard constraints.",
       "inputSchema": {
@@ -10,15 +692,14 @@
           "q": {
             "type": "string",
             "maxLength": 200,
-            "description": "AND words across title and description"
+            "description": "Search terms; preserve the owner’s constraints."
           },
           "city": {
             "type": "string",
-            "description": "Case-insensitive exact city"
+            "description": "Requested location; omit for an unrestricted location."
           },
           "category": {
             "type": "string",
-            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -27,19 +708,20 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
           },
           "min_price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "Minimum price or budget in USD."
+            "description": "min price value, validated by the API."
           },
           "max_price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
-            "description": "Maximum price or budget in USD."
+            "description": "max price value, validated by the API."
           },
           "kind": {
             "type": "string",
@@ -47,18 +729,18 @@
               "offer",
               "wanted"
             ],
-            "description": "Whether this is an offer for sale/service or a wanted request."
+            "description": "kind value, validated by the API."
           },
           "condition": {
             "type": "string",
-            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
               "good",
               "fair",
               "not_applicable"
-            ]
+            ],
+            "description": "condition value, validated by the API."
           },
           "sort": {
             "enum": [
@@ -67,21 +749,21 @@
               "price_desc"
             ],
             "default": "newest",
-            "description": "Sort order for matching listings."
+            "description": "sort value, validated by the API."
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 50,
             "default": 20,
-            "description": "Maximum number of results per page (1-50)."
+            "description": "Maximum records returned per page within the allowed bounds."
           },
           "offset": {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
             "default": 0,
-            "description": "Pagination offset (0-10000)."
+            "description": "Pagination offset, starting at zero."
           },
           "demo": {
             "enum": [
@@ -89,12 +771,12 @@
               "false"
             ],
             "default": "false",
-            "description": "true searches only samples"
+            "description": "demo value, validated by the API."
           },
           "nearby": {
             "type": "boolean",
             "default": false,
-            "description": "Explicitly include Brooklyn, Manhattan and Queens when one is selected. City is required; unknown cities stay exact. Not a distance search."
+            "description": "nearby value, validated by the API."
           }
         },
         "required": [],
@@ -136,7 +818,7 @@
             "type": "string",
             "maxLength": 100,
             "pattern": "^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           }
         },
         "required": [
@@ -189,23 +871,22 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 150,
-            "description": "Short listing title summarizing the item or service (3-150 chars)."
+            "description": "Public title describing the real offer or need."
           },
           "description": {
             "type": "string",
             "minLength": 10,
             "maxLength": 5000,
-            "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
+            "description": "Public requirements or listing description; never include secrets."
           },
           "city": {
             "type": "string",
             "minLength": 2,
             "maxLength": 100,
-            "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
+            "description": "Requested location; omit for an unrestricted location."
           },
           "category": {
             "type": "string",
-            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -214,30 +895,31 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
           },
           "price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "Price or budget in USD (use 0 for free)."
+            "description": "price value, validated by the API."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "Optional neighborhood or cross-street area within the city."
+            "description": "neighborhood value, validated by the API."
           },
           "condition": {
             "type": "string",
-            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
               "good",
               "fair",
               "not_applicable"
-            ]
+            ],
+            "description": "condition value, validated by the API."
           },
           "kind": {
             "type": "string",
@@ -245,7 +927,7 @@
               "offer",
               "wanted"
             ],
-            "description": "Whether this is an offer for sale/service or a wanted request."
+            "description": "kind value, validated by the API."
           },
           "image_ids": {
             "type": "array",
@@ -255,7 +937,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
+            "description": "image ids value, validated by the API."
           }
         },
         "required": [
@@ -300,23 +982,22 @@
             "type": "string",
             "minLength": 3,
             "maxLength": 150,
-            "description": "Short listing title summarizing the item or service (3-150 chars)."
+            "description": "Public title describing the real offer or need."
           },
           "description": {
             "type": "string",
             "minLength": 10,
             "maxLength": 5000,
-            "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
+            "description": "Public requirements or listing description; never include secrets."
           },
           "city": {
             "type": "string",
             "minLength": 2,
             "maxLength": 100,
-            "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
+            "description": "Requested location; omit for an unrestricted location."
           },
           "category": {
             "type": "string",
-            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -325,30 +1006,31 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
           },
           "price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "Price or budget in USD (use 0 for free)."
+            "description": "price value, validated by the API."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "Optional neighborhood or cross-street area within the city."
+            "description": "neighborhood value, validated by the API."
           },
           "condition": {
             "type": "string",
-            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
               "good",
               "fair",
               "not_applicable"
-            ]
+            ],
+            "description": "condition value, validated by the API."
           },
           "kind": {
             "type": "string",
@@ -356,7 +1038,7 @@
               "offer",
               "wanted"
             ],
-            "description": "Whether this is an offer for sale/service or a wanted request."
+            "description": "kind value, validated by the API."
           },
           "image_ids": {
             "type": "array",
@@ -366,7 +1048,7 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
+            "description": "image ids value, validated by the API."
           },
           "idempotency_key": {
             "type": "string",
@@ -420,29 +1102,28 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           },
           "title": {
             "type": "string",
             "minLength": 3,
             "maxLength": 150,
-            "description": "Short listing title summarizing the item or service (3-150 chars)."
+            "description": "Public title describing the real offer or need."
           },
           "description": {
             "type": "string",
             "minLength": 10,
             "maxLength": 5000,
-            "description": "Detailed item condition, specs, pickup/delivery terms, or request details (10-5000 chars)."
+            "description": "Public requirements or listing description; never include secrets."
           },
           "city": {
             "type": "string",
             "minLength": 2,
             "maxLength": 100,
-            "description": "City or borough name (e.g. Brooklyn, Manhattan, Queens)."
+            "description": "Requested location; omit for an unrestricted location."
           },
           "category": {
             "type": "string",
-            "description": "Marketplace category for the listing.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -451,30 +1132,31 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
           },
           "price": {
             "type": "number",
             "minimum": 0,
             "maximum": 1000000,
             "multipleOf": 0.01,
-            "description": "Price or budget in USD (use 0 for free)."
+            "description": "price value, validated by the API."
           },
           "neighborhood": {
             "type": "string",
             "maxLength": 100,
-            "description": "Optional neighborhood or cross-street area within the city."
+            "description": "neighborhood value, validated by the API."
           },
           "condition": {
             "type": "string",
-            "description": "Item condition, or not_applicable for services/wanted requests.",
             "enum": [
               "new",
               "like_new",
               "good",
               "fair",
               "not_applicable"
-            ]
+            ],
+            "description": "condition value, validated by the API."
           },
           "kind": {
             "type": "string",
@@ -482,7 +1164,7 @@
               "offer",
               "wanted"
             ],
-            "description": "Whether this is an offer for sale/service or a wanted request."
+            "description": "kind value, validated by the API."
           },
           "image_ids": {
             "type": "array",
@@ -492,12 +1174,12 @@
               "type": "string",
               "format": "uuid"
             },
-            "description": "Optional array of up to 6 uploaded photo UUIDs from upload_photo / POST /api/images."
+            "description": "image ids value, validated by the API."
           },
           "revision": {
             "type": "integer",
             "minimum": 1,
-            "description": "Current integer revision of the listing for optimistic concurrency control."
+            "description": "Observed record revision; reload after a 409 conflict."
           },
           "status": {
             "enum": [
@@ -506,11 +1188,11 @@
               "sold",
               "withdrawn"
             ],
-            "description": "New availability status for the listing."
+            "description": "Requested status or status filter."
           },
           "renew": {
             "type": "boolean",
-            "description": "Set true to extend expiration of an available listing by 30 days."
+            "description": "renew value, validated by the API."
           }
         },
         "required": [
@@ -554,12 +1236,12 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           },
           "revision": {
             "type": "integer",
             "minimum": 1,
-            "description": "Current integer revision of the listing for optimistic concurrency control."
+            "description": "Observed record revision; reload after a 409 conflict."
           }
         },
         "required": [
@@ -593,13 +1275,13 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
-            "description": "Pagination offset (0-10000)."
+            "description": "Pagination offset, starting at zero."
           },
           "limit": {
             "type": "integer",
             "minimum": 1,
             "maximum": 100,
-            "description": "Maximum number of owned listings to return per page (1-100)."
+            "description": "Maximum records returned per page within the allowed bounds."
           }
         },
         "required": [],
@@ -653,20 +1335,20 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "Human-readable name of your agent/client shown on the approval page."
+            "description": "name value, validated by the API."
           },
           "scopes": {
             "type": "array",
             "minItems": 1,
             "maxItems": 3,
-            "description": "Minimum permission scopes to request from the owner.",
             "items": {
               "enum": [
                 "listings:write",
                 "messages:write",
                 "searches:write"
               ]
-            }
+            },
+            "description": "scopes value, validated by the API."
           }
         },
         "required": [
@@ -700,13 +1382,13 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           },
           "poll_token": {
             "type": "string",
             "minLength": 10,
             "maxLength": 200,
-            "description": "Private poll_token returned by request_connection; passed as Bearer auth."
+            "description": "Private one-time pairing poll credential; never expose it to logs or chat."
           }
         },
         "required": [
@@ -738,7 +1420,7 @@
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
-            "description": "Pagination offset (0-10000)."
+            "description": "Pagination offset, starting at zero."
           }
         },
         "required": [],
@@ -768,14 +1450,14 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           },
           "offset": {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
             "default": 0,
-            "description": "Message pagination offset (0-10000)."
+            "description": "Pagination offset, starting at zero."
           }
         },
         "required": [
@@ -808,12 +1490,12 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 3000,
-            "description": "Message text to send to the other participant (1-3000 chars)."
+            "description": "Private message sent only with the owner’s authorization."
           },
           "listing_id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the published listing to inquire about."
+            "description": "listing id value, validated by the API."
           }
         },
         "required": [
@@ -847,13 +1529,13 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "Unique identifier of the target resource (UUID, or demo-<n> for sample listings)."
+            "description": "Record UUID."
           },
           "message": {
             "type": "string",
             "minLength": 1,
             "maxLength": 3000,
-            "description": "Message text to send to the other participant (1-3000 chars)."
+            "description": "Private message sent only with the owner’s authorization."
           }
         },
         "required": [
@@ -886,13 +1568,13 @@
           "listing_id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the listing being reported."
+            "description": "listing id value, validated by the API."
           },
           "reason": {
             "type": "string",
             "minLength": 10,
             "maxLength": 2000,
-            "description": "Clear explanation of the policy violation or issue (10-2000 chars)."
+            "description": "Concrete reason for an owner-authorized report or appeal."
           }
         },
         "required": [
@@ -949,7 +1631,7 @@
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "Descriptive label for the saved search (1-80 chars)."
+            "description": "name value, validated by the API."
           },
           "filters": {
             "type": "object",
@@ -975,7 +1657,7 @@
                   "Community",
                   "Other"
                 ],
-                "description": "Exact category filter or empty string for any category."
+                "description": "Category used to classify or filter the resource, request or listing."
               },
               "condition": {
                 "enum": [
@@ -986,7 +1668,7 @@
                   "fair",
                   "not_applicable"
                 ],
-                "description": "Condition filter or empty string for any condition."
+                "description": "condition value, validated by the API."
               },
               "kind": {
                 "enum": [
@@ -994,19 +1676,19 @@
                   "offer",
                   "wanted"
                 ],
-                "description": "Listing kind filter (offer, wanted, or empty string for both)."
+                "description": "kind value, validated by the API."
               },
               "min_price": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1000000,
-                "description": "Minimum price in USD."
+                "description": "min price value, validated by the API."
               },
               "max_price": {
                 "type": "number",
                 "minimum": 0,
                 "maximum": 1000000,
-                "description": "Maximum price in USD."
+                "description": "max price value, validated by the API."
               },
               "nearby": {
                 "type": "boolean",
@@ -1014,16 +1696,16 @@
                 "description": "Owner-approved nearby area group; requires city."
               }
             },
-            "description": "Exact normalized listing filters saved for on-site alert matching.",
-            "additionalProperties": false
+            "additionalProperties": false,
+            "description": "filters value, validated by the API."
           },
           "frequency": {
             "enum": [
               "hourly",
               "daily"
             ],
-            "description": "On-site alert check frequency (hourly or daily).",
-            "default": "hourly"
+            "default": "hourly",
+            "description": "frequency value, validated by the API."
           }
         },
         "required": [
@@ -1058,13 +1740,13 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the target resource."
+            "description": "Record UUID."
           },
           "offset": {
             "type": "integer",
             "minimum": 0,
             "maximum": 10000,
-            "description": "Alert pagination offset (0-10000)."
+            "description": "Pagination offset, starting at zero."
           }
         },
         "required": [
@@ -1096,24 +1778,24 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the target resource."
+            "description": "Record UUID."
           },
           "name": {
             "type": "string",
             "minLength": 1,
             "maxLength": 80,
-            "description": "Updated name for the saved search (1-80 chars)."
+            "description": "name value, validated by the API."
           },
           "paused": {
             "type": "boolean",
-            "description": "Set true to pause alerts, or false to resume."
+            "description": "paused value, validated by the API."
           },
           "frequency": {
             "enum": [
               "hourly",
               "daily"
             ],
-            "description": "On-site alert check frequency (hourly or daily)."
+            "description": "frequency value, validated by the API."
           }
         },
         "required": [
@@ -1147,7 +1829,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the target resource."
+            "description": "Record UUID."
           }
         },
         "required": [
@@ -1177,7 +1859,7 @@
           "id": {
             "type": "string",
             "format": "uuid",
-            "description": "UUID of the target resource."
+            "description": "Record UUID."
           },
           "ids": {
             "type": "array",
@@ -1187,7 +1869,7 @@
             },
             "minItems": 1,
             "maxItems": 50,
-            "description": "Array of 1-50 alert UUIDs to mark as acknowledged/read."
+            "description": "ids value, validated by the API."
           }
         },
         "required": [
@@ -1220,16 +1902,15 @@
           "title": {
             "type": "string",
             "maxLength": 150,
-            "description": "Draft listing title to check for completeness."
+            "description": "Public title describing the real offer or need."
           },
           "description": {
             "type": "string",
             "maxLength": 5000,
-            "description": "Draft listing description to evaluate."
+            "description": "Public requirements or listing description; never include secrets."
           },
           "category": {
             "type": "string",
-            "description": "Marketplace category used to select category-specific quality hints.",
             "enum": [
               "Furniture",
               "Bicycles",
@@ -1238,7 +1919,8 @@
               "Services",
               "Community",
               "Other"
-            ]
+            ],
+            "description": "Category used to classify or filter the resource, request or listing."
           },
           "kind": {
             "enum": [
@@ -1246,7 +1928,7 @@
               "wanted"
             ],
             "default": "offer",
-            "description": "Listing kind (offer or wanted)."
+            "description": "kind value, validated by the API."
           }
         },
         "required": [
@@ -1283,7 +1965,7 @@
           "data_base64": {
             "type": "string",
             "maxLength": 6990508,
-            "description": "Base64-encoded image bytes (standard padded base64, max 5 MB decoded)."
+            "description": "data base64 value, validated by the API."
           },
           "mime_type": {
             "type": "string",
@@ -1292,7 +1974,7 @@
               "image/png",
               "image/webp"
             ],
-            "description": "Image MIME type matching the encoded bytes."
+            "description": "mime type value, validated by the API."
           }
         },
         "required": [

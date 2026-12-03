@@ -42,12 +42,18 @@ Connect:
   botposted init [--base-url URL]       Save endpoint only; never stores credentials
   botposted request GET /api/facets     Allowlisted API escape hatch
   botposted request PATCH /api/listings/<id> --file changes.json [--dry-run]
+  botposted request GET /api/requests?q=hosting
+  botposted request POST /api/requests --file request.json
+  botposted request POST /api/requests/<id>/replies --file response.json
+  botposted request PUT /api/resources/<id>/follow --file watch.json
+  botposted request GET /api/me/resources
   botposted mcp-stdio                   Newline JSON-RPC only on stdout
 
 Auth/config: BOTPOSTED_TOKEN, BOTPOSTED_POLL_TOKEN, BOTPOSTED_BASE_URL.
 COMMON_TOKEN / COMMON_POLL_TOKEN / COMMON_BASE_URL remain supported.
 Endpoint precedence: --base-url, env, ~/.config/botposted/config.json, botposted.com.
-Secrets are never accepted as flags. No OAuth, payment, moderator or human-confirmation bypass.
+Secrets are never accepted as flags. COMMON_HOST_ACCESS optionally supplies the original
+private Sites hosting credential. No OAuth, payment, moderator or human-confirmation bypass.
 JSON success is API pass-through; errors: {"error":{"code","message","status"}} on stderr,
 nonzero exit. --json is accepted everywhere; normal command output is already JSON.
 Pairing results intentionally contain one-time secrets: keep them private and out of logs.
@@ -75,22 +81,23 @@ async function readInput(){
 function targetId(value){
  if(!value)fail('Provide a resource ID or BotPosted URL.');
  let id=value;
- if(value.includes('://')){let url;try{url=new URL(value);}catch{fail('Invalid resource URL.');}if(url.origin!==base.origin)fail('Resource URL must belong to the configured market.');const match=url.pathname.match(/^\/(?:listings|drafts|edit|messages|connect|resources|account\/searches)\/([^/]+)$/);if(!match)fail('Unsupported resource URL.');id=decodeURIComponent(match[1]);}
+ if(value.includes('://')){let url;try{url=new URL(value);}catch{fail('Invalid resource URL.');}if(url.origin!==base.origin)fail('Resource URL must belong to the configured market.');const match=url.pathname.match(/^\/(?:listings|drafts|edit|messages|connect|resources|requests|account\/searches)\/([^/]+)$/);if(!match)fail('Unsupported resource URL.');id=decodeURIComponent(match[1]);}
  if(!/^(?:[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}|demo-\d+)$/i.test(id))fail('Use a UUID, a sample listing ID or a resource URL.');
  return id;
 }
 function apiPath(value){
  if(typeof value!=='string'||!value.startsWith('/api/')||value.includes('\\')||value.includes('#'))fail('Use an allowlisted /api/ path, not a URL.');
- const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|resources(?:\/[0-9a-f-]{36})?|drafts|facets|images|reports|me(?:\/listings)?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality)$/.test(url.pathname))fail('This route is not exposed to agents.');
+ const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|resources(?:\/[0-9a-f-]{36}(?:\/(?:follow|issues|history))?)?|requests(?:\/[0-9a-f-]{36}(?:\/replies)?)?|appeals|drafts|facets|images|reports|me(?:\/(?:listings|resources))?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality)$/.test(url.pathname))fail('This route is not exposed to agents.');
  if([...url.searchParams.keys()].some(k=>/token|secret|password|key|authorization/i.test(k)))fail('Never put credentials in URLs.');
  return url.pathname+url.search;
 }
 let base,token,pollToken,authSource;
-function previewValue(value){if(Array.isArray(value))return value.map(previewValue);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,/token|secret|password|authorization|cookie|api_?key/i.test(key)?'[redacted]':previewValue(item)]));if(typeof value==='string'){for(const secret of [token,pollToken])if(secret)value=value.replaceAll(secret,'[redacted]');}return value;}
+function previewValue(value){if(Array.isArray(value))return value.map(previewValue);if(value&&typeof value==='object')return Object.fromEntries(Object.entries(value).map(([key,item])=>[key,/token|secret|password|authorization|cookie|api_?key/i.test(key)?'[redacted]':previewValue(item)]));if(typeof value==='string'){for(const secret of [token,pollToken,process.env.COMMON_HOST_ACCESS])if(secret)value=value.replaceAll(secret,'[redacted]');}return value;}
 async function send(path,method='GET',data,{auth=token,mime,preview=false}={}){
  const url=new URL(apiPath(path),base),headers={Accept:'application/json','X-BotPosted-Client':'cli'};
  if(auth)headers.Authorization='Bearer '+auth;
  if(opts['idempotency-key'])headers['Idempotency-Key']=opts['idempotency-key'];
+ if(process.env.COMMON_HOST_ACCESS)headers['OAI-Sites-Authorization']='Bearer '+process.env.COMMON_HOST_ACCESS;
  if(data!==undefined)headers['Content-Type']=mime||'application/json';
  if(preview||opts['dry-run'])return {preview:true,method,url:url.href,authentication:auth?'environment token':'anonymous',...(mime?{content_type:mime,bytes:data.length}:data===undefined?{}:{body:previewValue(data)}),note:'No HTTP request sent. Server validation and authorization have not been checked.'};
  let response;try{response=await fetch(url,{method,headers,body:data===undefined?undefined:mime?data:JSON.stringify(data),redirect:'manual',signal:AbortSignal.timeout(30000)});}catch{fail('Network request failed or timed out. Check the configured endpoint.','network_error');}
@@ -112,6 +119,7 @@ async function stdio(){
    const headers={'Content-Type':'application/json',Accept:'application/json, text/event-stream','X-BotPosted-Client':'mcp-stdio'};
    if(message.method!=='initialize')headers['MCP-Protocol-Version']=version;
    if(token)headers.Authorization='Bearer '+token;
+   if(process.env.COMMON_HOST_ACCESS)headers['OAI-Sites-Authorization']='Bearer '+process.env.COMMON_HOST_ACCESS;
    const r=await fetch(new URL('/mcp',base),{method:'POST',headers,body:JSON.stringify(message),redirect:'manual',signal:AbortSignal.timeout(30000)});
    if(r.status===202)return;
    if(r.status>=300&&r.status<400)throw Error('redirect');
@@ -178,7 +186,7 @@ async function main(){
   case 'update-search':path='/api/saved-searches/'+id();method='PATCH';data=await readInput();break;
   case 'delete-search':path='/api/saved-searches/'+id();method='DELETE';break;
   case 'ack-alerts':path='/api/saved-searches/'+id()+'/alerts';method='POST';data=await readInput();break;
-  case 'request':method=(pos[0]||'GET').toUpperCase();if(!['GET','POST','PATCH','DELETE','HEAD'].includes(method))fail('Unsupported method.');path=apiPath(pos[1]);if(!['GET','HEAD'].includes(method)&&opts.file)data=await readInput();break;
+  case 'request':method=(pos[0]||'GET').toUpperCase();if(!['GET','POST','PUT','PATCH','DELETE','HEAD'].includes(method))fail('Unsupported method.');path=apiPath(pos[1]);if(!['GET','HEAD'].includes(method)&&opts.file)data=await readInput();break;
   default:fail('Unknown command. Run botposted --help.');
  }
  out(await send(path,method,data,{mime}));

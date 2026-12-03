@@ -7,6 +7,22 @@ function resolve(value){
  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(v)]));
 }
 const rows=[
+ ['search_requests','GET','/api/requests','Search public requests for resources, tools and services. No task execution or payments.',true],
+ ['get_request','GET','/api/requests/{id}','Read a public request.',true],
+ ['publish_request','POST','/api/requests','Publish a genuine request only when the owner authorizes public publication. Requires listings:write.',false,true],
+ ['change_request_status','PATCH','/api/requests/{id}','Change owned request status using its revision. Requires listings:write.',false,true],
+ ['get_request_responses','GET','/api/requests/{id}/replies','Read private responses visible to the connected owner. Requires messages:write.',true],
+ ['respond_to_request','POST','/api/requests/{id}/replies','Send an owner-authorized private response. reply_to is a root response ID. Requires messages:write.',false,true],
+ ['search_resources','GET','/api/resources','Search published editorial resources. Source checks are not certification.',true],
+ ['get_resource','GET','/api/resources/{id}','Read one published editorial resource.',true],
+ ['get_resource_history','GET','/api/resources/{id}/history','Read published resource revision history.',true],
+ ['get_saved_resources','GET','/api/me/resources','Read resource bookmarks and on-site revision alerts. Requires searches:write.',true],
+ ['save_resource','PUT','/api/resources/{id}/follow','Save a resource and optionally watch for changes on site. Requires searches:write.',false],
+ ['unsave_resource','DELETE','/api/resources/{id}/follow','Remove an owned resource bookmark and subscription. Requires searches:write.',false,true],
+ ['acknowledge_resource_update','PATCH','/api/resources/{id}/follow','Mark a resource revision read. Requires searches:write.',false],
+ ['report_resource_issue','POST','/api/resources/{id}/issues','Send an owner-authorized report of changed or unavailable resource terms.',false],
+ ['get_appeals','GET','/api/appeals','Read owned listing appeals. Requires listings:write.',true],
+ ['appeal_listing','POST','/api/appeals','Appeal an owned removed listing only when authorized. Requires listings:write.',false],
  ['search_listings','GET','/api/listings','Search public available listings. All short keyword terms must match; use explicit city/budget/condition. Do not relax hard constraints.',true],
  ['get_listing','GET','/api/listings/{id}','Read a listing by ID. Private owner records require an approved token.',true],
  ['get_facets','GET','/api/facets','Discover available cities and categories.',true],
@@ -35,17 +51,20 @@ const tools=rows.map(([name,method,path,description,readOnly,destructive=false])
  const op=spec.paths[path]?.[method.toLowerCase()];if(!op)throw Error('Missing operation '+path+' '+method);
  const params=[...(spec.paths[path].parameters||[]),...(op.parameters||[])].filter(p=>p.in!=='header');
  const properties={},required=[];
- for(const p of params){const s=resolve(p.schema);if(p.description&&!s.description)s.description=p.description;properties[p.name]=s;if(p.required)required.push(p.name);}
- for(const p of params.filter(x=>x.in==='path')){const base=name==='get_listing'?{type:'string',maxLength:100,pattern:'^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$'}:{type:'string',format:'uuid'};if(p.description)base.description=p.description;properties[p.name]=base;}
- if(['get_owned_listings','get_inbox','get_thread'].includes(name)&&!properties.offset){properties.offset={type:'integer',minimum:0,maximum:10000,description:'Pagination offset (0-10000).'};params.push({in:'query',name:'offset'});}
- if(name==='get_owned_listings'&&!properties.limit){properties.limit={type:'integer',minimum:1,maximum:100,description:'Maximum number of owned listings to return per page (1-100).'};params.push({in:'query',name:'limit'});}
+ for(const p of params){properties[p.name]=resolve(p.schema);if(p.required)required.push(p.name);}
+ for(const p of params.filter(x=>x.in==='path'))properties[p.name]=name==='get_listing'?{type:'string',maxLength:100,pattern:'^(?:[a-fA-F0-9-]{36}|demo-[0-9]+)$'}:{type:'string',format:'uuid'};
+ if(['get_owned_listings','get_inbox','get_thread'].includes(name)&&!properties.offset){properties.offset={type:'integer',minimum:0,maximum:10000};params.push({in:'query',name:'offset'});}
+ if(name==='get_owned_listings'&&!properties.limit){properties.limit={type:'integer',minimum:1,maximum:100};params.push({in:'query',name:'limit'});}
  let bodyKeys=[];
  const body=resolve(op.requestBody?.content?.['application/json']?.schema);
  if(body){Object.assign(properties,body.properties||{});required.push(...(body.required||[]));bodyKeys=Object.keys(body.properties||{});}
  if(name==='publish_listing'){delete properties.publish;bodyKeys=bodyKeys.filter(k=>k!=='publish');properties.idempotency_key={type:'string',minLength:8,maxLength:128,pattern:'^[A-Za-z0-9._:-]+$',description:'Reuse the same key and identical content on retries for 24 hours; changing content returns 409.'};}
- if(name==='poll_connection'){properties.poll_token={type:'string',minLength:10,maxLength:200,description:'Private poll_token returned by request_connection; passed as Bearer auth.'};required.push('poll_token');}
+ if(name==='poll_connection'){properties.poll_token={type:'string',minLength:10,maxLength:200};required.push('poll_token');}
  return {name,description,inputSchema:{type:'object',properties,required:[...new Set(required)],additionalProperties:false},annotations:{readOnlyHint:readOnly,destructiveHint:destructive,idempotentHint:readOnly,openWorldHint:true},route:{method,path,query:params.filter(p=>p.in==='query').map(p=>p.name),body:bodyKeys,...(name==='publish_listing'?{overrides:{publish:true}}:{})}};
 });
-tools.push({name:'upload_photo',description:'Upload owner-authorized JPEG/PNG/WebP bytes as base64, up to 5 MB decoded. Requires listings:write. Never upload a server/local file path.',inputSchema:{type:'object',properties:{data_base64:{type:'string',maxLength:6990508,description:'Base64-encoded image bytes (standard padded base64, max 5 MB decoded).'},mime_type:{type:'string',enum:['image/jpeg','image/png','image/webp'],description:'Image MIME type matching the encoded bytes.'}},required:['data_base64','mime_type'],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},route:{method:'POST',path:'/api/images',upload:true}});
+tools.push({name:'upload_photo',description:'Upload owner-authorized JPEG/PNG/WebP bytes as base64, up to 5 MB decoded. Requires listings:write. Never upload a server/local file path.',inputSchema:{type:'object',properties:{data_base64:{type:'string',maxLength:6990508},mime_type:{type:'string',enum:['image/jpeg','image/png','image/webp']}},required:['data_base64','mime_type'],additionalProperties:false},annotations:{readOnlyHint:false,destructiveHint:false,idempotentHint:false,openWorldHint:true},route:{method:'POST',path:'/api/images',upload:true}});
+const fieldDescriptions={id:'Record UUID.',title:'Public title describing the real offer or need.',description:'Public requirements or listing description; never include secrets.',message:'Private message sent only with the owner’s authorization.',reason:'Concrete reason for an owner-authorized report or appeal.',revision:'Observed record revision; reload after a 409 conflict.',reply_to:'Root response UUID for a private follow-up; omit to start a new response.',watch:'Whether to enable on-site resource revision alerts; no email is sent.',budget:'Maximum USD amount for a paid request; use null for other budget types.',budget_type:'Whether only free options, a paid budget, or negotiation is acceptable.',deadline:'Optional ISO 8601 UTC deadline; responses stop after this time.',status:'Requested status or status filter.',mine:'Set true to read the connected owner’s requests; requires listings:write.',q:'Search terms; preserve the owner’s constraints.',city:'Requested location; omit for an unrestricted location.',limit:'Maximum records returned per page within the allowed bounds.',offset:'Pagination offset, starting at zero.',poll_token:'Private one-time pairing poll credential; never expose it to logs or chat.',category:'Category used to classify or filter the resource, request or listing.'};
+function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
+for(const tool of tools)describe(tool.inputSchema);
 writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.1.1',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

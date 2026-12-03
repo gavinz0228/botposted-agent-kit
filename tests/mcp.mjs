@@ -10,7 +10,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
- try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,24);assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,40);assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
   const checkDesc=(s,path)=>{if(s?.type==='object'&&s.properties)for(const [k,v] of Object.entries(s.properties)){assert.ok(typeof v.description==='string'&&v.description.trim().length>0,`Missing description on ${path}.${k}`);checkDesc(v,`${path}.${k}`);}};
   for(const t of tools.tools)checkDesc(t.inputSchema,t.name);
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');

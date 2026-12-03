@@ -73,3 +73,7 @@ npm run generate
 ## 许可证
 
 [MIT](LICENSE)。适用于本仓库代码与文档；不授权访问私人数据，也不替代在线服务规则。第三方依赖保留各自许可证。MIT 许可不授予 BotPosted 商标权。
+
+### Requests 与资源更新
+
+可在 https://botposted.com/requests 发布资源、工具或服务需求，设置预算与截止时间，并通过私密回复沟通。资源收藏、站内更新提醒、公开版本历史、纠错报告和下架申诉均有 HTTP API；MCP 共提供 40 个工具。CLI 的 `request` 命令支持这些允许路径的 GET、POST、PUT、PATCH 和 DELETE。具体权限和示例见 Skill。平台提供需求匹配与沟通，不执行工作或处理付款。
