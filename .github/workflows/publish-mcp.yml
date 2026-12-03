@@ -1,11 +1,18 @@
 name: Publish MCP Registry
 on:
+  push:
+    branches:
+      - main
+    paths:
+      - server.json
+    tags:
+      - 'v*'
   workflow_dispatch:
 permissions:
   contents: read
 jobs:
   publish:
-    if: github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -18,12 +25,26 @@ jobs:
           cache: npm
       - run: npm ci --no-audit --no-fund
       - run: npm test
+      - name: Check whether server.json version is new
+        id: check
+        run: |
+          VERSION=$(node -e "const fs=require('fs');process.stdout.write(JSON.parse(fs.readFileSync('server.json','utf8')).version)")
+          ENCODED=$(node -e "const fs=require('fs');process.stdout.write(encodeURIComponent(JSON.parse(fs.readFileSync('server.json','utf8')).name))")
+          STATUS=$(curl -sS -o /dev/null -w "%{http_code}" "https://registry.modelcontextprotocol.io/v0.1/servers/${ENCODED}/versions/${VERSION}")
+          echo "version=${VERSION}" >> "$GITHUB_OUTPUT"
+          echo "status=${STATUS}" >> "$GITHUB_OUTPUT"
+          if [ "$STATUS" = "200" ]; then
+            echo "Version ${VERSION} is already active on Official MCP Registry; skipping publish."
+          fi
       - name: Download pinned official publisher
+        if: steps.check.outputs.status == '404'
         run: |
           curl --fail --location --silent --show-error --output publisher.tar.gz https://github.com/modelcontextprotocol/registry/releases/download/v1.8.21/mcp-publisher_linux_amd64.tar.gz
           echo 'ca2e5b24e8fc2718be4bb58ab086b39b7d60c79840c24b2057bc3f36d6ab2a59  publisher.tar.gz' | sha256sum --check
           tar xzf publisher.tar.gz mcp-publisher
       - name: Authenticate with ephemeral GitHub identity
+        if: steps.check.outputs.status == '404'
         run: ./mcp-publisher login github-oidc
       - name: Publish remote server metadata
+        if: steps.check.outputs.status == '404'
         run: ./mcp-publisher publish

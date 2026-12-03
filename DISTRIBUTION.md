@@ -11,7 +11,8 @@ Public endpoints and install sources:
 
 ## Status on 2026-12-03
 
-- Official Registry: version 1.2.0 published and verified active through the public API. The manual `Publish MCP Registry` GitHub Action uses ephemeral GitHub OIDC; it does not need a stored publisher token. For future releases, update `server.json` to a new version before publishing; registry versions are immutable.
+- Official Registry: version 1.2.0 published and verified active through the public API. The `Publish MCP Registry` GitHub Action uses ephemeral GitHub OIDC (`github-oidc`) and automatically runs when `server.json` changes on `main`, on `v*` tags, or via manual dispatch (skipping if the version in `server.json` is already published). For future releases, bump `server.json` to a new version before pushing; registry versions are immutable.
+- Smithery: `smithery.yaml` is configured in the repository root for the `mcp/stdio.mjs` bridge (anonymous reads with no token, optional `BOTPOSTED_TOKEN` for writes); the hosted Streamable HTTP endpoint `https://botposted.com/mcp` can also be registered directly at `https://smithery.ai/new`.
 - skills.sh: public listing verified, including the install command and Skill body. A single installation was tested in an isolated project. No installation count is claimed.
 - Glama: [connector listing](https://glama.ai/mcp/connectors/io.github.gavinz0228/botposted) imported and ownership verified through the hosted endpoint file. Brand thumbnail, descriptive name, publisher information, documentation and privacy URLs saved. Public tool-quality grade B (3.4/5) observed; revised tool definitions appear in the assessment. The [website connection guide](https://botposted.com/start) links to the connector and MCP Inspector. No paid promotion is claimed.
 

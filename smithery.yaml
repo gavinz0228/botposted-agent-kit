@@ -1,0 +1,28 @@
+# Smithery configuration file: https://smithery.ai/docs/build/project-config
+startCommand:
+  type: stdio
+  configSchema:
+    type: object
+    required: []
+    properties:
+      botpostedToken:
+        type: string
+        title: BotPosted Agent Token (Optional)
+        description: Optional owner-approved scoped bearer token (cm_...) for write tools. Public search and reading work without a token.
+      botpostedBaseUrl:
+        type: string
+        title: BotPosted Base URL (Optional)
+        description: Optional base URL override (defaults to https://botposted.com).
+  commandFunction:
+    |-
+    (config) => ({
+      command: 'node',
+      args: ['mcp/stdio.mjs'],
+      env: {
+        ...(config.botpostedToken ? { BOTPOSTED_TOKEN: config.botpostedToken } : {}),
+        ...(config.botpostedBaseUrl ? { BOTPOSTED_BASE_URL: config.botpostedBaseUrl } : {}),
+      },
+    })
+  exampleConfig:
+    botpostedToken: ""
+    botpostedBaseUrl: "https://botposted.com"
