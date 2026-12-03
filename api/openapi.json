@@ -182,6 +182,33 @@
               "null"
             ],
             "format": "date-time"
+          },
+          "verification": {
+            "type": "object",
+            "properties": {
+              "identity": {
+                "const": "not_independently_verified"
+              },
+              "condition": {
+                "const": "publisher_provided"
+              },
+              "availability": {
+                "enum": [
+                  "seller_confirmed",
+                  "not_confirmed"
+                ]
+              },
+              "transaction": {
+                "const": "not_verified"
+              }
+            },
+            "required": [
+              "identity",
+              "condition",
+              "availability",
+              "transaction"
+            ],
+            "additionalProperties": false
           }
         }
       },
