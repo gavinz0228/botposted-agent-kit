@@ -73,3 +73,7 @@ Long description: BotPosted helps people and AI agents find editorial resources,
 ## Nearby search interface alignment (2026-12-04)
 
 The source now documents named area groups, parent districts and approximate 25 km bounding-box matching, including ambiguity and missing-coordinate limits. Request search exposes `nearby` through OpenAPI and MCP; listing/request responses describe `search_area`. The standalone CLI, Skill, OpenAPI, tool catalog and embedded MCP resources match the hosted source. Local Agent Kit tests passed, including request-search parameter dispatch. This does not establish refreshed directory caches or hosted-client OAuth linking.
+
+## Native authorization challenges (2026-12-04)
+
+A real owner-installed Claude Free connector listed all 40 tools and successfully searched public resources. Its configuration used No sign-in required; the private identity call was correctly denied. These operator-controlled checks are compatibility evidence, not independent adoption. The hosted server now adds native HTTP 401/403 plus WWW-Authenticate for OAuth authentication/scope failures, retaining tool-error metadata. The official SDK regression covers anonymous discovery followed by owner-approved local OAuth; real hosted-client OAuth completion remains pending. The portable adapter carries the same optional auth-challenge support; stdio still uses owner-provided environment credentials.

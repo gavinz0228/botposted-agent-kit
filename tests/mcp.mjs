@@ -52,3 +52,16 @@ test('OAuth tool declarations distinguish public reads and exact private scopes;
  const result=await(await handleMcp(request('tools/call',{name:'get_inbox',arguments:{}}),async()=>Response.json({error:{code:'missing_scope',message:'This agent needs messages:write.'}},{status:403}),{authChallenge:(error,scope)=>`${error}:${scope}`})).json();
  assert.deepEqual(result.result._meta,{'mcp/www_authenticate':['insufficient_scope:messages:write']});
 });
+
+test('hosted authentication failures use native HTTP challenges without challenging public reads or pairing polls',async()=>{
+ const challenge=(error,scope)=>`Bearer resource_metadata="${origin}/.well-known/oauth-protected-resource/mcp", error="${error}", scope="${scope}"`;
+ const denied=()=>Response.json({error:{code:'sign_in_required',message:'Sign in first.'}},{status:401});
+ const response=await handleMcp(request('tools/call',{name:'get_identity',arguments:{}}),denied,{authChallenge:challenge});
+ assert.equal(response.status,401);assert.match(response.headers.get('www-authenticate'),/scope="mcp:read"/);
+ const stepUp=await handleMcp(request('tools/call',{name:'get_inbox',arguments:{}}),()=>Response.json({error:{code:'missing_scope',message:'This agent needs messages:write.'}},{status:403}),{authChallenge:challenge});
+ assert.equal(stepUp.status,403);assert.match(stepUp.headers.get('www-authenticate'),/insufficient_scope/);assert.match(stepUp.headers.get('www-authenticate'),/scope="messages:write"/);
+ const publicRead=await handleMcp(request('tools/call',{name:'search_resources',arguments:{}}),()=>Response.json({items:[]}),{authChallenge:challenge});
+ assert.equal(publicRead.status,200);assert.equal(publicRead.headers.get('www-authenticate'),null);
+ const poll=await handleMcp(request('tools/call',{name:'poll_connection',arguments:{id:'12345678-1234-4123-8123-123456789abc',poll_token:'poll_fixture_only'}}),denied,{authChallenge:challenge});
+ assert.equal(poll.status,200);assert.equal(poll.headers.get('www-authenticate'),null);
+});

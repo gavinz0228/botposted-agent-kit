@@ -44,7 +44,7 @@ export async function handleMcp(request,dispatch,options){
  const version=request.headers.get('MCP-Protocol-Version');
  if(version&&!versions.includes(version))return rpcError(-32022,'Unsupported protocol version',400,{supported:versions,requested:version});
  if(!request.headers.get('content-type')?.toLowerCase().includes('application/json'))return rpcError(-32600,'Use application/json.',415);
- let eventInfo=null,activeScope='mcp:read',oauthEligible=true;
+ let eventInfo=null,activeScope='mcp:read',oauthEligible=true,authFailure=null;
  const server=new Server({name:'botposted',title:'BotPosted — Agent Resources & Classifieds',version:'1.2.0',icons:[{src:'https://botposted.com/apple-touch-icon.png',mimeType:'image/png',sizes:['180x180']}]},{capabilities:{tools:{},resources:{}},instructions,jsonSchemaValidator:{getValidator(s){const validator=schema(s);return input=>{const result=validator.safeParse(input);return result.success?{valid:true,data:result.data,errorMessage:undefined}:{valid:false,data:undefined,errorMessage:'Schema validation failed.'};};}}});
  const transport=new WebStandardStreamableHTTPServerTransport({sessionIdGenerator:undefined,enableJsonResponse:true,maxRequestBodySize:7*1024*1024});
  const authorization=request.headers.get('authorization');
@@ -60,7 +60,9 @@ export async function handleMcp(request,dispatch,options){
   const result=toolResult(value,!r.ok);
   if(options?.authChallenge && oauthEligible && (r.status===401 || (r.status===403 && value.error?.code==='missing_scope'))){
    const missing=value.error?.message?.match(/(?:listings|messages|searches):write/)?.[0]||activeScope;
-   result._meta={'mcp/www_authenticate':[options.authChallenge(r.status===403?'insufficient_scope':'invalid_token',missing)]};
+   const challenge=options.authChallenge(r.status===403?'insufficient_scope':'invalid_token',missing);
+   result._meta={'mcp/www_authenticate':[challenge]};
+   authFailure={status:r.status,challenge};
   }
   return result;
  }
@@ -104,7 +106,9 @@ export async function handleMcp(request,dispatch,options){
   const response=await transport.handleRequest(request);
   // JSON responses are fully completed before handleRequest resolves; no session/stream is kept.
   const headers=new Headers(response.headers);headers.set('Cache-Control','no-store');headers.set('X-Robots-Tag','noindex, nofollow');
-  const finalResponse=new Response(response.body,{status:response.status,statusText:response.statusText,headers});
+  // HTTP clients initiate OAuth from transport status/header; tool metadata alone is insufficient.
+  if(authFailure)headers.set('WWW-Authenticate',authFailure.challenge);
+  const finalResponse=new Response(response.body,{status:authFailure?.status||response.status,headers});
   if(eventInfo)options?.onEvent?.(eventInfo,finalResponse);
   return finalResponse;
  }catch{return rpcError(-32603,'MCP request failed.',500);}
