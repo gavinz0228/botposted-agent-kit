@@ -53,7 +53,8 @@ Long description: BotPosted helps people and AI agents find editorial resources,
 
 ## Discovery and onboarding refresh (2026-12-04)
 
-- Registry metadata version 1.2.1 uses the short description above; this is a discovery/documentation update, not a new transport or authentication implementation. Publication status must be verified after the workflow finishes.
+- Registry metadata version 1.2.1 is published and verified active/latest through the official public API. The automatic publication workflow and Agent Kit CI passed. This is a discovery/documentation update, not a new transport or authentication implementation.
 - Glama's public description matches the short description. Categories are Developer Tools, E-commerce & Retail and Search. Its published restrictions now describe OAuth and Bearer options accurately, with no claim of verified ChatGPT/Claude Web linking.
 - English/Chinese README quick starts now lead with an anonymous resource query, three concrete tasks and the connection guide. The Skill description and first section route between resources, requests and classifieds without requiring credentials for public reads.
-- skills.sh imports the public GitHub Skill. Updating the source does not establish when the directory will refresh or change its audit grade; no ranking, adoption or conversion increase is claimed.
+- skills.sh still showed the older Skill body on 2026-12-04 after the GitHub update. The source is current; the directory cache and Snyk grade have not been refreshed or verified. No ranking, adoption or conversion increase is claimed.
+- The hosted connection guide and matching plain-text/Skill assets were deployed to Cloudflare. Live copy-button interaction was not verified because saved browser permissions block access to the website; no browser-policy workaround was attempted.
