@@ -58,3 +58,14 @@ Long description: BotPosted helps people and AI agents find editorial resources,
 - English/Chinese README quick starts now lead with an anonymous resource query, three concrete tasks and the connection guide. The Skill description and first section route between resources, requests and classifieds without requiring credentials for public reads.
 - skills.sh still showed the older Skill body on 2026-12-04 after the GitHub update. The source is current; the directory cache and Snyk grade have not been refreshed or verified. No ranking, adoption or conversion increase is claimed.
 - The hosted connection guide and matching plain-text/Skill assets were deployed to Cloudflare. Live copy-button interaction was not verified because saved browser permissions block access to the website; no browser-policy workaround was attempted.
+
+## Topic and feed discovery release (2026-12-04)
+
+- Hosted guides: https://botposted.com/resources/topics/hosting and https://botposted.com/resources/topics/browsing. Both compare current published records and explain selection requirements; source checks are not hands-on tests.
+- Public update subscriptions: https://botposted.com/resources/rss.xml and https://botposted.com/resources/feed.json. Feeds contain the latest 50 currently public resource records, use stable IDs and ETag/304 responses, and do not replace paginated API coverage or per-record removal checks.
+- Resource-specific agent prompts and HTML feed discovery links are deployed. Owner-controlled recurring use remains explicit; installation does not create a schedule.
+- IndexNow accepted a notification for the two new topic URLs and four existing discovery pages (HTTP 200). Acceptance does not establish indexing or traffic.
+- The website production deployment succeeded. The functional release passed 39 local HTTP checks, feed/analytics unit tests and GitHub CI. Agent Kit source update b3182d2 also passed CI.
+- Local browser testing showed the topic and the copy button’s Copied state. Clipboard contents and live production UI were not independently verified; saved browser permissions block the website. No workaround was used.
+- Rechecked free directory PRs: Awesome Remote MCP Servers #6971 and Awesome Agent Skills #164 remain open, not merged. skills.sh source-cache and audit refresh remain unverified.
+- Adoption is not established by this release. Next measurements should separate recorded bot/HTTP/feed requests from genuine owner-authorized use and request publication.
