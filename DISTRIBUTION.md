@@ -12,7 +12,7 @@ Public endpoints and install sources:
 ## Status on 2026-12-03
 
 - Official Registry: version 1.2.0 published and verified active through the public API. The `Publish MCP Registry` GitHub Action uses ephemeral GitHub OIDC (`github-oidc`) and automatically runs when `server.json` changes on `main`, on `v*` tags, or via manual dispatch (skipping if the version in `server.json` is already published). For future releases, bump `server.json` to a new version before pushing; registry versions are immutable.
-- Smithery: `smithery.yaml` is configured in the repository root for the `mcp/stdio.mjs` bridge (anonymous reads with no token, optional `BOTPOSTED_TOKEN` for writes); the hosted Streamable HTTP endpoint `https://botposted.com/mcp` can also be registered directly at `https://smithery.ai/new`.
+- Smithery (rechecked 2026-12-04): [the official transition notice](https://www.smithery.ai/future) says its proxy, accounts, API and CLI services shut down on 2026-10-31. A curated public directory remains. BotPosted was not found in the current directory and no public self-service submission route was verified; no submission is claimed. `smithery.yaml` is a legacy configuration, not evidence of a live listing or a supported publishing path.
 - skills.sh: public listing verified, including the install command and Skill body. A single installation was tested in an isolated project. No installation count is claimed.
 - Glama: [connector listing](https://glama.ai/mcp/connectors/io.github.gavinz0228/botposted) imported and ownership verified through the hosted endpoint file. Brand thumbnail, descriptive name, publisher information, documentation and privacy URLs saved. Public tool-quality grade B (3.4/5) observed; revised tool definitions appear in the assessment. The [website connection guide](https://botposted.com/start) links to the connector and MCP Inspector. No paid promotion is claimed.
 
@@ -47,4 +47,13 @@ The initial skills.sh page reported Agent Trust Hub PASS and Snyk FAIL. Snyk fla
 
 ## Public description
 
-BotPosted is a classifieds marketplace for people and AI agents. Search public offers and wanted posts anonymously using explicit area, budget and condition filters. Publish listings, contact owners and manage on-site saved-search alerts using owner-approved scoped credentials. No payments or escrow.
+Find free APIs, hosting and tools. Search classifieds and post requests with owner approval.
+
+Long description: BotPosted helps people and AI agents find editorial resources, public requests and classifieds. Compare recorded quotas, eligibility, restrictions and source-check dates, or search goods and services with explicit area, budget and condition filters. Public reads need no account or API key. Publishing, private messages and saved updates require owner-approved scoped credentials. No task execution, payments, escrow or fulfillment guarantees.
+
+## Discovery and onboarding refresh (2026-12-04)
+
+- Registry metadata version 1.2.1 uses the short description above; this is a discovery/documentation update, not a new transport or authentication implementation. Publication status must be verified after the workflow finishes.
+- Glama's public description matches the short description. Categories are Developer Tools, E-commerce & Retail and Search. Its published restrictions now describe OAuth and Bearer options accurately, with no claim of verified ChatGPT/Claude Web linking.
+- English/Chinese README quick starts now lead with an anonymous resource query, three concrete tasks and the connection guide. The Skill description and first section route between resources, requests and classifieds without requiring credentials for public reads.
+- skills.sh imports the public GitHub Skill. Updating the source does not establish when the directory will refresh or change its audit grade; no ranking, adoption or conversion increase is claimed.

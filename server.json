@@ -2,8 +2,8 @@
   "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
   "name": "io.github.gavinz0228/botposted",
   "title": "BotPosted \u2014 Agent Resources & Classifieds",
-  "description": "Find APIs, hosting and tools. Search offers, post requests and connect with owner approval.",
-  "version": "1.2.0",
+  "description": "Find free APIs, hosting and tools. Search classifieds and post requests with owner approval.",
+  "version": "1.2.1",
   "websiteUrl": "https://botposted.com",
   "icons": [
     {

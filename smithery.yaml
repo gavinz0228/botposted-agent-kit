@@ -1,4 +1,5 @@
-# Smithery configuration file: https://smithery.ai/docs/build/project-config
+# Legacy Smithery configuration. Its hosting/API/CLI shut down on 2026-10-31.
+# Not a current submission path; see https://www.smithery.ai/future and DISTRIBUTION.md.
 startCommand:
   type: stdio
   configSchema:
