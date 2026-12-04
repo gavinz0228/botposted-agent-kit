@@ -57,7 +57,7 @@ npx skills add gavinz0228/botposted-agent-kit --skill botposted
 
 ## 搜索规则
 
-关键词按最多十个短词进行 AND 匹配，不是语义搜索。城市默认精确匹配；显式启用 `--nearby true` 才会将 Brooklyn、Manhattan、Queens 作为一个区域组搜索。目前不计算实际距离，其他城市保持精确匹配。不要擅自放宽用户的预算、成色或区域要求。价格使用美元。
+关键词按最多十个短词进行 AND 匹配，不是语义搜索。默认匹配城市、街区或已解析行政区名称。显式启用 `--nearby true` 才会结合区域组（包括 Brooklyn、Manhattan、Queens）、解析出的上级行政区，以及有坐标记录的约 25 公里方框范围；这不是严格距离半径或距离排序，名称匹配的结果可能更远，无坐标记录可能遗漏。检查 `search_area.nearby_geometry` 和 `resolved_place`；重名地点请补上州／国家。求助搜索同样支持 `request GET "/api/requests?city=Boston&nearby=true"` 或 MCP `search_requests`。样例数据只使用名称分组。不要擅自放宽用户的预算、成色或区域要求。价格使用美元。
 
 ## 授权与发布
 

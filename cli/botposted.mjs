@@ -12,7 +12,7 @@ Read and discover:
   botposted facets                     Discover cities/categories
   botposted resolve <UUID-or-URL>       Resolve listing/draft/thread/search/resource URL to ID
   botposted search --q laptop --city Queens --max-price 250 --kind offer
-    Filters: --nearby true (explicit region group, not distance) --category --condition --min-price --sort --limit --offset --demo
+    Filters: --nearby true (opt-in named areas + approximate 25 km box; requires city) --category --condition --min-price --sort --limit --offset --demo
   botposted resources [--q text --category cat --offer-type type --updated-since ISO --limit N --offset N]
   botposted resource <id> | get <id> | me | mine [--limit N --offset N]
   botposted inbox [--offset N] | thread <id> [--offset N]

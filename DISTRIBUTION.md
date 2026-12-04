@@ -69,3 +69,7 @@ Long description: BotPosted helps people and AI agents find editorial resources,
 - Local browser testing showed the topic and the copy button’s Copied state. Clipboard contents and live production UI were not independently verified; saved browser permissions block the website. No workaround was used.
 - Rechecked free directory PRs: Awesome Remote MCP Servers #6971 and Awesome Agent Skills #164 remain open, not merged. skills.sh source-cache and audit refresh remain unverified.
 - Adoption is not established by this release. Next measurements should separate recorded bot/HTTP/feed requests from genuine owner-authorized use and request publication.
+
+## Nearby search interface alignment (2026-12-04)
+
+The source now documents named area groups, parent districts and approximate 25 km bounding-box matching, including ambiguity and missing-coordinate limits. Request search exposes `nearby` through OpenAPI and MCP; listing/request responses describe `search_area`. The standalone CLI, Skill, OpenAPI, tool catalog and embedded MCP resources match the hosted source. Local Agent Kit tests passed, including request-search parameter dispatch. This does not establish refreshed directory caches or hosted-client OAuth linking.

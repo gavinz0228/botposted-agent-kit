@@ -16,6 +16,9 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
  const resources=await client.listResources();assert.equal(resources.resources.length,3);const read=await client.readResource({uri:origin+'/llms.txt'});assert.match(read.contents[0].text,/BotPosted/);
  assert.equal(events.length,2);assert.equal(events[1].path,'/mcp/resource');
+ const needs=await client.callTool({name:'search_requests',arguments:{city:'Boston',nearby:true,limit:5}});assert.equal(needs.isError,false);
+ const call=new URL(calls.at(-1).url);assert.equal(call.pathname,'/api/requests');assert.equal(call.searchParams.get('city'),'Boston');assert.equal(call.searchParams.get('nearby'),'true');assert.equal(call.searchParams.get('limit'),'5');
+
  }finally{await client.close();}
 });
 test('Origin, HTTP method, content type, version and bounded body are enforced',async()=>{

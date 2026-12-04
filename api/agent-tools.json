@@ -21,7 +21,13 @@
           },
           "city": {
             "type": "string",
-            "description": "Requested location; omit for an unrestricted location."
+            "maxLength": 100,
+            "description": "Explicit area name. Use city, region, country for ambiguous places."
+          },
+          "nearby": {
+            "type": "boolean",
+            "default": false,
+            "description": "Owner-approved expansion; requires city. Includes named areas/parent district and an approximate 25 km bounding box if geocoded. Not a strict distance radius or distance sort. Inspect search_area; qualify ambiguous place names."
           },
           "status": {
             "enum": [
@@ -69,6 +75,7 @@
           "q",
           "category",
           "city",
+          "nearby",
           "status",
           "mine",
           "limit",
@@ -792,7 +799,7 @@
           "nearby": {
             "type": "boolean",
             "default": false,
-            "description": "Enable only with owner approval to expand the requested city to its configured nearby area group; requires city."
+            "description": "Owner-approved expansion; requires city. Includes named areas/parent district and an approximate 25 km bounding box if geocoded. Not a strict distance radius or distance sort. Inspect search_area; qualify ambiguous place names."
           }
         },
         "required": [],
@@ -1677,7 +1684,7 @@
               "city": {
                 "type": "string",
                 "maxLength": 100,
-                "description": "Exact city or empty for all cities; no automatic area expansion."
+                "description": "Area name (city, neighborhood or resolved district) or empty for all cities. No expansion unless nearby is true."
               },
               "category": {
                 "enum": [
@@ -1726,7 +1733,7 @@
               "nearby": {
                 "type": "boolean",
                 "default": false,
-                "description": "Owner-approved nearby area group; requires city."
+                "description": "Owner-approved expansion; city is required. Includes named areas (including the Brooklyn/Manhattan/Queens group), a resolved parent district and geocoded records in an approximate 25 km bounding box when available. This is not a strict distance radius or distance sort. Unknown places retain named-area matching. Use a qualified place name for ambiguous locations; inspect search_area."
               }
             },
             "additionalProperties": false,

@@ -75,7 +75,7 @@ Object.assign(fieldDescriptions,{
  condition:'Physical condition of the item; use not_applicable for services.',
  sort:'newest sorts by publication time; price_asc or price_desc sorts by USD price.',
  demo:'Use false for real public listings. true reads the separate labelled demonstration catalog.',
- nearby:'Enable only with owner approval to expand the requested city to its configured nearby area group; requires city.',
+ nearby:'Owner-approved expansion; requires city. Includes named areas/parent district and an approximate 25 km bounding box if geocoded. Not a strict distance radius or distance sort. Inspect search_area; qualify ambiguous place names.',
  neighborhood:'Optional public neighborhood within the listing city. Never include a private street address.',
  image_ids:'Up to six image UUIDs uploaded by the connected owner using upload_photo.',
  renew:'Set true only to renew an owned listing for another 30 days when authorized.',

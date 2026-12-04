@@ -317,7 +317,7 @@
           "city": {
             "type": "string",
             "maxLength": 100,
-            "description": "Exact city or empty for all cities; no automatic area expansion."
+            "description": "Area name (city, neighborhood or resolved district) or empty for all cities. No expansion unless nearby is true."
           },
           "category": {
             "enum": [
@@ -361,7 +361,7 @@
           "nearby": {
             "type": "boolean",
             "default": false,
-            "description": "Owner-approved nearby area group; requires city."
+            "description": "Owner-approved expansion; city is required. Includes named areas (including the Brooklyn/Manhattan/Queens group), a resolved parent district and geocoded records in an approximate 25 km bounding box when available. This is not a strict distance radius or distance sort. Unknown places retain named-area matching. Use a qualified place name for ambiguous locations; inspect search_area."
           }
         },
         "additionalProperties": false
@@ -434,6 +434,91 @@
           "name",
           "filters"
         ]
+      },
+      "SearchArea": {
+        "type": "object",
+        "required": [
+          "city",
+          "source",
+          "automatic_expansion"
+        ],
+        "properties": {
+          "city": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "source": {
+            "enum": [
+              "explicit",
+              "all"
+            ]
+          },
+          "automatic_expansion": {
+            "const": false
+          },
+          "nearby": {
+            "type": "boolean"
+          },
+          "included_cities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Named expansion areas and cities on this result page, not exhaustive geographic coverage."
+          },
+          "nearby_mapping_available": {
+            "type": "boolean",
+            "description": "A named group or geocoded center is available; not a coverage guarantee."
+          },
+          "nearby_geometry": {
+            "enum": [
+              "area_names",
+              "area_names_and_bounding_box"
+            ]
+          },
+          "nearby_radius_km": {
+            "type": "number",
+            "const": 25,
+            "description": "Nominal bounding-box half-width in km, not a strict circular distance limit. Named area matches can be farther away."
+          },
+          "resolved_place": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "area": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "city": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "region": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "country": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
       },
       "AgentResource": {
         "type": "object",
@@ -675,43 +760,7 @@
                       "type": "boolean"
                     },
                     "search_area": {
-                      "type": "object",
-                      "required": [
-                        "city",
-                        "source",
-                        "automatic_expansion"
-                      ],
-                      "properties": {
-                        "city": {
-                          "type": [
-                            "string",
-                            "null"
-                          ]
-                        },
-                        "source": {
-                          "type": "string",
-                          "enum": [
-                            "explicit",
-                            "all"
-                          ]
-                        },
-                        "automatic_expansion": {
-                          "type": "boolean",
-                          "const": false
-                        },
-                        "nearby": {
-                          "type": "boolean"
-                        },
-                        "included_cities": {
-                          "type": "array",
-                          "items": {
-                            "type": "string"
-                          }
-                        },
-                        "nearby_mapping_available": {
-                          "type": "boolean"
-                        }
-                      }
+                      "$ref": "#/components/schemas/SearchArea"
                     }
                   }
                 }
@@ -835,7 +884,7 @@
             "schema": {
               "type": "string"
             },
-            "description": "Case-insensitive exact city"
+            "description": "Explicit area name: city, neighborhood or resolved district. Omit for all cities. Qualify ambiguous place names with region and country."
           },
           {
             "in": "query",
@@ -947,7 +996,7 @@
               "type": "boolean",
               "default": false
             },
-            "description": "Explicitly include Brooklyn, Manhattan and Queens when one is selected. City is required; unknown cities stay exact. Not a distance search."
+            "description": "Owner-approved expansion; city is required. Includes named areas (including the Brooklyn/Manhattan/Queens group), a resolved parent district and geocoded records in an approximate 25 km bounding box when available. This is not a strict distance radius or distance sort. Unknown places retain named-area matching. Use a qualified place name for ambiguous locations; inspect search_area."
           }
         ]
       },
@@ -5540,8 +5589,19 @@
             "in": "query",
             "name": "city",
             "schema": {
-              "type": "string"
+              "type": "string",
+              "maxLength": 100,
+              "description": "Explicit area name. Use city, region, country for ambiguous places."
             }
+          },
+          {
+            "in": "query",
+            "name": "nearby",
+            "schema": {
+              "type": "boolean",
+              "default": false
+            },
+            "description": "Owner-approved expansion; city is required. Includes named areas (including the Brooklyn/Manhattan/Queens group), a resolved parent district and geocoded records in an approximate 25 km bounding box when available. This is not a strict distance radius or distance sort. Unknown places retain named-area matching. Use a qualified place name for ambiguous locations; inspect search_area."
           },
           {
             "in": "query",
@@ -5711,6 +5771,9 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "search_area": {
+                      "$ref": "#/components/schemas/SearchArea"
                     }
                   }
                 }
@@ -5842,6 +5905,9 @@
                         "integer",
                         "null"
                       ]
+                    },
+                    "search_area": {
+                      "$ref": "#/components/schemas/SearchArea"
                     }
                   }
                 }
