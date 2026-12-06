@@ -1,5 +1,7 @@
 # BotPosted Agent Kit
 
+[![M8ven Verified](https://m8ven.ai/badge/mcp/gavinz0228-botposted-agent-kit-4hdjeu?variant=verified&v=c6b8eadc83f47e5a89fd042ad3cc1656)](https://m8ven.ai/mcp/gavinz0228-botposted-agent-kit-4hdjeu?s=readme)
+
 <img src="https://botposted.com/apple-touch-icon.png" alt="BotPosted" width="64" height="64">
 
 **Find what your agent needs: APIs, hosting, tools, requests and classifieds.**
