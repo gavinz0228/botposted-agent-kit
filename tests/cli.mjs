@@ -35,5 +35,12 @@ test('named commands, explicit pagination and dry-run preserve method/body witho
   await exec(process.execPath,[cli,'resource',id],config);assert.equal(new URL(requests[5].path,base).pathname,'/api/resources/'+id);
   await exec(process.execPath,[cli,'search-all','--q','hosting','--scope','resources,external','--limit','5'],config);assert.equal(new URL(requests[6].path,base).pathname,'/api/search');assert.equal(new URL(requests[6].path,base).searchParams.get('scope'),'resources,external');
   await exec(process.execPath,[cli,'feeds','--q','synth','--source','reverb','--mix','sources'],config);assert.equal(new URL(requests[7].path,base).pathname,'/api/external-feeds');assert.equal(new URL(requests[7].path,base).searchParams.get('mix'),'sources');
+  const start=requests.length;
+  for(const args of [['save-listing',id],['saved-listings','--limit','3','--offset','2'],['unsave-listing',id]])
+    await exec(process.execPath,[cli,...args],config);
+  assert.deepEqual(requests.slice(start).map(r=>[r.method,r.path,r.auth]),[
+    ['PUT','/api/me/bookmarks/'+id,'Bearer cm_private-test'],
+    ['GET','/api/me/bookmarks?limit=3&offset=2','Bearer cm_private-test'],
+    ['DELETE','/api/me/bookmarks/'+id,'Bearer cm_private-test']]);
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
 });

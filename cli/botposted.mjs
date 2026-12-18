@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-const VERSION='1.2.0';
+const VERSION='1.3.0';
 const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node 22+)
 
 Read and discover:
@@ -29,6 +29,11 @@ Explicit writes (JSON via --file path or --file -; --dry-run previews without a 
   botposted inquire --file inquiry.json | message <id> --file message.json
   botposted report --file report.json
   botposted quality --file quality.json   Optional hints, content is not saved
+
+Private listing bookmarks (searches:write required):
+  botposted saved-listings [--limit 25] [--offset 0]
+  botposted save-listing <listing-id> [--dry-run]
+  botposted unsave-listing <listing-id> [--dry-run]
 
 Saved searches (searches:write required):
   botposted saved-searches
@@ -89,7 +94,7 @@ function targetId(value){
 }
 function apiPath(value){
  if(typeof value!=='string'||!value.startsWith('/api/')||value.includes('\\')||value.includes('#'))fail('Use an allowlisted /api/ path, not a URL.');
- const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|resources(?:\/[0-9a-f-]{36}(?:\/(?:follow|issues|history))?)?|requests(?:\/[0-9a-f-]{36}(?:\/replies)?)?|appeals|drafts|facets|images|reports|me(?:\/(?:listings|resources))?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality|search|external-feeds)$/.test(url.pathname))fail('This route is not exposed to agents.');
+ const url=new URL(value,base);if(url.origin!==base.origin||!/^\/api\/(?:listings(?:\/(?:[0-9a-f-]{36}|demo-\d+))?|resources(?:\/[0-9a-f-]{36}(?:\/(?:follow|issues|history))?)?|requests(?:\/[0-9a-f-]{36}(?:\/replies)?)?|appeals|drafts|facets|images|reports|me(?:\/(?:listings|resources|bookmarks(?:\/[0-9a-f-]{36})?))?|agent\/connect(?:\/[0-9a-f-]{36})?|conversations(?:\/[0-9a-f-]{36})?|saved-searches(?:\/[0-9a-f-]{36}(?:\/alerts)?)?|listing-quality|search|external-feeds)$/.test(url.pathname))fail('This route is not exposed to agents.');
  if([...url.searchParams.keys()].some(k=>/token|secret|password|key|authorization/i.test(k)))fail('Never put credentials in URLs.');
  return url.pathname+url.search;
 }
@@ -138,9 +143,9 @@ async function main(){
  ({values:opts,positionals:pos}=parseArgs({options,allowPositionals:true}));command=pos.shift();
  if(opts.version){out({name:'botposted',version:VERSION});return;}
  if(!command||command==='help'||opts.help){if(opts.json)out({name:'botposted',version:VERSION,help:HELP});else console.log(HELP);return;}
- const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
+ const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-listings':['limit','offset'],'save-listing':['dry-run'],'unsave-listing':['dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
  for(const key of Object.keys(opts))if(![...common,...(specific[command]||[])].includes(key))fail(`Option --${key} is not supported by ${command}.`);
- const arity={resolve:1,get:1,resource:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
+ const arity={'save-listing':1,'unsave-listing':1,resolve:1,get:1,resource:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
 
  let config={};try{config=JSON.parse(await readFile(configFile,'utf8'));}catch(e){if(e.code!=='ENOENT')fail('Cannot read BotPosted config. Check '+configFile);}
  const configured=opts['base-url']||process.env.BOTPOSTED_BASE_URL||process.env.COMMON_BASE_URL||config.base_url||'https://botposted.com';base=safeBase(configured);
@@ -184,6 +189,9 @@ async function main(){
   case 'message':path='/api/conversations/'+id();method='POST';data=await readInput();break;
   case 'report':path='/api/reports';method='POST';data=await readInput();break;
   case 'quality':path='/api/listing-quality';method='POST';data=await readInput();break;
+  case 'saved-listings':path='/api/me/bookmarks'+page(['limit','offset']);break;
+  case 'save-listing':case 'unsave-listing':
+   path='/api/me/bookmarks/'+id();method=command==='save-listing'?'PUT':'DELETE';break;
   case 'saved-searches':path='/api/saved-searches';break;
   case 'save-search':path='/api/saved-searches';method='POST';data=await readInput();break;
   case 'alerts':path='/api/saved-searches/'+id()+page(['offset']);break;

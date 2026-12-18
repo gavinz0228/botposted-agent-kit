@@ -10,7 +10,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
- try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,42);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='search_external_feeds'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,45);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='search_external_feeds'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
@@ -66,4 +66,25 @@ test('hosted authentication failures use native HTTP challenges without challeng
  assert.equal(publicRead.status,200);assert.equal(publicRead.headers.get('www-authenticate'),null);
  const poll=await handleMcp(request('tools/call',{name:'poll_connection',arguments:{id:'12345678-1234-4123-8123-123456789abc',poll_token:'poll_fixture_only'}}),denied,{authChallenge:challenge});
  assert.equal(poll.status,200);assert.equal(poll.headers.get('www-authenticate'),null);
+});
+
+test('listing bookmarks route through scoped private MCP tools',async()=>{
+ const id=crypto.randomUUID(),auth={Authorization:'Bearer cm_test'};
+ const call=async(method,params)=> (await (await handleMcp(request(method,params,auth),async req=>{
+   assert.equal(req.headers.get('Authorization'),auth.Authorization);
+   return Response.json({path:req.url,method:req.method});
+ })).json()).result;
+ const {tools}=await call('tools/list',{});
+ for(const [name,method,args,suffix] of [
+   ['save_listing','PUT',{id},'/'+id],
+   ['get_saved_listings','GET',{limit:2,offset:1},'?limit=2&offset=1'],
+   ['unsave_listing','DELETE',{id},'/'+id]
+ ]){
+   const tool=tools.find(t=>t.name===name);
+   assert.deepEqual(tool.securitySchemes,[{type:'oauth2',scopes:['searches:write']}]);
+   assert.equal(tool.annotations.readOnlyHint,method==='GET');
+   assert.equal(tool.annotations.destructiveHint,method==='DELETE');
+   const result=await call('tools/call',{name,arguments:args});
+   assert.deepEqual(result.structuredContent,{method,path:origin+'/api/me/bookmarks'+suffix});
+ }
 });

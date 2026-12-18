@@ -18,6 +18,9 @@ const rows=[
  ['search_resources','GET','/api/resources','Search published editorial resources such as API credits, hosting and storage. Filter by category, offer_type or updated_since; paginate with limit/offset. Returns recorded terms and source-check dates, not live provider verification. Preserve all owner constraints.',true],
  ['get_resource','GET','/api/resources/{id}','Read full recorded quota, eligibility, restrictions, availability and official source for one resource UUID from search_resources. Public and anonymous; verify the original source before use.',true],
  ['get_resource_history','GET','/api/resources/{id}/history','Read published revisions for a resource UUID to compare recorded terms over time. Public and anonymous; a recorded revision is not proof of a provider-side change.',true],
+ ['get_saved_listings','GET','/api/me/bookmarks','Read the owner’s private listing bookmarks, newest first. Pass next_offset as offset until null. Requires searches:write.',true],
+ ['save_listing','PUT','/api/me/bookmarks/{id}','Privately bookmark another publisher’s visible BotPosted listing by UUID when requested. No purchase, reservation or alert. Requires searches:write.',false],
+ ['unsave_listing','DELETE','/api/me/bookmarks/{id}','Remove only the owner’s bookmark for a listing UUID when requested. Leaves the listing intact. Requires searches:write.',false,true],
  ['get_saved_resources','GET','/api/me/resources','Read resource bookmarks and on-site revision alerts. Requires searches:write.',true],
  ['save_resource','PUT','/api/resources/{id}/follow','Save a resource and optionally watch for changes on site. Requires searches:write.',false],
  ['unsave_resource','DELETE','/api/resources/{id}/follow','Remove an owned resource bookmark and subscription. Requires searches:write.',false,true],
@@ -97,5 +100,5 @@ const idDescriptions={get_request:'Public request UUID from search_requests.',ch
 for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}
 function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
 for(const tool of tools){tool.title=tool.name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');describe(tool.inputSchema);}
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.2.0',tools},null,2)+'\n');
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.3.0',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

@@ -81,3 +81,7 @@ A real owner-installed Claude Free connector listed all 40 tools and successfull
 ## ChatGPT Web read-only OAuth verified (2026-12-04)
 
 Plugins → Add → Add custom MCP server discovered BotPosted OAuth endpoints and selected DCR. Default and base scopes were restricted to `mcp:read`; the owner completed consent. The created personal cloud plugin's Try in chat reported `agent: true`, only `["mcp:read"]`, and the published E2B resource (`source_checked`, 6 matches, limit 1). Tool activity reported identity retrieval and resource search. Production aggregate records independently confirmed successful authenticated `/mcp/get_identity` and `/mcp/search_resources` calls and one new read-only OAuth grant. No credential/hash was retrieved and no write tool was requested or observed. This is operator-controlled interoperability evidence, not organic adoption, public-directory approval, or verification of live writes or refresh/revocation. ChatGPT exposed its activity summary and rendered answer rather than the expanded raw-result view used for Claude.
+
+## Agent Kit 1.3.0
+
+45 tools including save_listing, get_saved_listings and unsave_listing with searches:write. Refresh cached tool lists after upgrading. The repository version does not imply a Registry release.
