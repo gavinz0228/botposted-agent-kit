@@ -33,5 +33,7 @@ test('named commands, explicit pagination and dry-run preserve method/body witho
   await exec(process.execPath,[cli,'search','--city','Brooklyn','--nearby','true'],config);assert.equal(new URL(requests[3].path,base).searchParams.get('nearby'),'true');
   await exec(process.execPath,[cli,'resources','--q','free tier','--offer-type','free_tier'],config);assert.equal(new URL(requests[4].path,base).pathname,'/api/resources');assert.equal(new URL(requests[4].path,base).searchParams.get('offer_type'),'free_tier');
   await exec(process.execPath,[cli,'resource',id],config);assert.equal(new URL(requests[5].path,base).pathname,'/api/resources/'+id);
+  await exec(process.execPath,[cli,'search-all','--q','hosting','--scope','resources,external','--limit','5'],config);assert.equal(new URL(requests[6].path,base).pathname,'/api/search');assert.equal(new URL(requests[6].path,base).searchParams.get('scope'),'resources,external');
+  await exec(process.execPath,[cli,'feeds','--q','synth','--source','reverb','--mix','sources'],config);assert.equal(new URL(requests[7].path,base).pathname,'/api/external-feeds');assert.equal(new URL(requests[7].path,base).searchParams.get('mix'),'sources');
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
 });

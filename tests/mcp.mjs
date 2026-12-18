@@ -10,7 +10,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
- try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,40);assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,42);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='search_external_feeds'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
@@ -18,6 +18,8 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  assert.equal(events.length,2);assert.equal(events[1].path,'/mcp/resource');
  const needs=await client.callTool({name:'search_requests',arguments:{city:'Boston',nearby:true,limit:5}});assert.equal(needs.isError,false);
  const call=new URL(calls.at(-1).url);assert.equal(call.pathname,'/api/requests');assert.equal(call.searchParams.get('city'),'Boston');assert.equal(call.searchParams.get('nearby'),'true');assert.equal(call.searchParams.get('limit'),'5');
+ const unified=await client.callTool({name:'search_all',arguments:{q:'hosting',scope:'resources,external',limit:5}});assert.equal(unified.isError,false);
+ const unifiedCall=new URL(calls.at(-1).url);assert.equal(unifiedCall.pathname,'/api/search');assert.equal(unifiedCall.searchParams.get('q'),'hosting');assert.equal(unifiedCall.searchParams.get('scope'),'resources,external');assert.equal(unifiedCall.searchParams.get('limit'),'5');
 
  }finally{await client.close();}
 });

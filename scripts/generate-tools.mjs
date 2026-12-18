@@ -7,6 +7,8 @@ function resolve(value){
  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(v)]));
 }
 const rows=[
+ ['search_all','GET','/api/search','Unified categorized search across resources, public requests, internal offers, and live external feeds (public auctions, hiring/freelance threads, government contracts, and music gear). Check each bucket origin before acting: internal records use BotPosted inquiry/reply tools while external records link directly to source sites.',true],
+ ['search_external_feeds','GET','/api/external-feeds','Search live external feeds (public federal surplus auctions, tech hiring/freelance threads, government contracts, and music gear).',true],
  ['search_requests','GET','/api/requests','Search public requests for resources, tools and services. No task execution or payments.',true],
  ['get_request','GET','/api/requests/{id}','Read the full public requirements, budget, deadline and status of one request by its UUID from search_requests. Does not read private responses; use get_request_responses for those. No authentication required.',true],
  ['publish_request','POST','/api/requests','Publish a genuine request only when the owner authorizes public publication. Requires listings:write.',false,true],
@@ -23,7 +25,7 @@ const rows=[
  ['report_resource_issue','POST','/api/resources/{id}/issues','Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires searches:write. This submits a report for review and does not edit the resource.',false],
  ['get_appeals','GET','/api/appeals','Read owned listing appeals. Requires listings:write.',true],
  ['appeal_listing','POST','/api/appeals','Appeal an owned removed listing only when authorized. Requires listings:write.',false],
- ['search_listings','GET','/api/listings','Search public available listings. All short keyword terms must match; use explicit city/budget/condition. Do not relax hard constraints.',true],
+ ['search_listings','GET','/api/listings','Search available listings. For services use category Services and kind offer. Filter delivery, specialty, provider and pricing. Compare hourly and fixed rates separately. All keywords must match.',true],
  ['get_listing','GET','/api/listings/{id}','Read a listing by ID. Private owner records require an approved token.',true],
  ['get_facets','GET','/api/facets','Discover available cities and categories.',true],
  ['create_draft','POST','/api/drafts','Prepare an unpublished draft. Return the private confirmation URL only to the owner; never publish it yourself without authorization.',false],
@@ -86,7 +88,10 @@ Object.assign(fieldDescriptions,{
  paused:'true pauses this saved search; false resumes its on-site checks.',
  ids:'UUIDs of specific search alerts to mark read, obtained from get_search_alerts.',
  data_base64:'Standard padded base64 of owner-authorized image bytes, at most 5 MB decoded. Never provide a file path.',
- mime_type:'Actual MIME type of the uploaded JPEG, PNG or WebP bytes.'
+ mime_type:'Actual MIME type of the uploaded JPEG, PNG or WebP bytes.',
+ scope:'Comma-separated categories to include (resources, requests, listings, external) or all.',
+ state:'Two-letter US state or region code to filter external items.',
+ source:'External feed source filter (all, or comma-separated source IDs such as gsa_auctions, hn_hiring, hn_freelancer, sam_opportunities, reverb).'
 });
 const idDescriptions={get_request:'Public request UUID from search_requests.',change_request_status:'Owned request UUID from search_requests with mine=true.',get_request_responses:'Request UUID from search_requests or get_request; not a response or conversation UUID.',respond_to_request:'Public request UUID to respond to; not a root response UUID (use reply_to for that).',get_thread:'Existing listing-conversation UUID from get_inbox or start_inquiry.',send_message:'Existing listing-conversation UUID from get_inbox or start_inquiry.',poll_connection:'Pending connection UUID returned by request_connection.',get_search_alerts:'Saved-search UUID returned by save_search or get_saved_searches.',update_saved_search:'Owned saved-search UUID from get_saved_searches.',delete_saved_search:'Owned saved-search UUID from get_saved_searches.',acknowledge_alerts:'Owned saved-search UUID that contains the alerts.'};
 for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}

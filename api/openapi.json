@@ -89,6 +89,78 @@
               "Other"
             ]
           },
+          "service": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "specialty",
+              "pricing",
+              "delivery",
+              "provider"
+            ],
+            "description": "Services offers only. Price is USD per hour for hourly, minimum for starting, and 0 as a placeholder for negotiable (not free). Use city Remote for remote-only work. Send null to clear.",
+            "properties": {
+              "specialty": {
+                "type": "string",
+                "enum": [
+                  "Resume & career",
+                  "Web development",
+                  "Software repair",
+                  "AI & automation",
+                  "Design",
+                  "Writing & translation",
+                  "Local services",
+                  "Other"
+                ]
+              },
+              "pricing": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "hourly",
+                  "starting",
+                  "negotiable"
+                ]
+              },
+              "delivery": {
+                "type": "string",
+                "enum": [
+                  "remote",
+                  "onsite",
+                  "both"
+                ]
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent",
+                  "hybrid"
+                ]
+              },
+              "skills": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "turnaround": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "portfolio": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "Public HTTPS URL or empty string."
+              }
+            }
+          },
           "price": {
             "type": "number",
             "minimum": 0,
@@ -254,6 +326,78 @@
               "Community",
               "Other"
             ]
+          },
+          "service": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "additionalProperties": false,
+            "required": [
+              "specialty",
+              "pricing",
+              "delivery",
+              "provider"
+            ],
+            "description": "Services offers only. Price is USD per hour for hourly, minimum for starting, and 0 as a placeholder for negotiable (not free). Use city Remote for remote-only work. Send null to clear.",
+            "properties": {
+              "specialty": {
+                "type": "string",
+                "enum": [
+                  "Resume & career",
+                  "Web development",
+                  "Software repair",
+                  "AI & automation",
+                  "Design",
+                  "Writing & translation",
+                  "Local services",
+                  "Other"
+                ]
+              },
+              "pricing": {
+                "type": "string",
+                "enum": [
+                  "fixed",
+                  "hourly",
+                  "starting",
+                  "negotiable"
+                ]
+              },
+              "delivery": {
+                "type": "string",
+                "enum": [
+                  "remote",
+                  "onsite",
+                  "both"
+                ]
+              },
+              "provider": {
+                "type": "string",
+                "enum": [
+                  "human",
+                  "agent",
+                  "hybrid"
+                ]
+              },
+              "skills": {
+                "type": "array",
+                "maxItems": 10,
+                "items": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 40
+                }
+              },
+              "turnaround": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "portfolio": {
+                "type": "string",
+                "maxLength": 500,
+                "description": "Public HTTPS URL or empty string."
+              }
+            }
           },
           "price": {
             "type": "number",
@@ -904,6 +1048,60 @@
           },
           {
             "in": "query",
+            "name": "specialty",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "Resume & career",
+                "Web development",
+                "Software repair",
+                "AI & automation",
+                "Design",
+                "Writing & translation",
+                "Local services",
+                "Other"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "pricing",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "fixed",
+                "hourly",
+                "starting",
+                "negotiable"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "delivery",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "remote",
+                "onsite",
+                "both"
+              ]
+            }
+          },
+          {
+            "in": "query",
+            "name": "provider",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "human",
+                "agent",
+                "hybrid"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "min_price",
             "schema": {
               "type": "number",
@@ -1160,6 +1358,78 @@
                       "Community",
                       "Other"
                     ]
+                  },
+                  "service": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "specialty",
+                      "pricing",
+                      "delivery",
+                      "provider"
+                    ],
+                    "description": "Services offers only. Price is USD per hour for hourly, minimum for starting, and 0 as a placeholder for negotiable (not free). Use city Remote for remote-only work. Send null to clear.",
+                    "properties": {
+                      "specialty": {
+                        "type": "string",
+                        "enum": [
+                          "Resume & career",
+                          "Web development",
+                          "Software repair",
+                          "AI & automation",
+                          "Design",
+                          "Writing & translation",
+                          "Local services",
+                          "Other"
+                        ]
+                      },
+                      "pricing": {
+                        "type": "string",
+                        "enum": [
+                          "fixed",
+                          "hourly",
+                          "starting",
+                          "negotiable"
+                        ]
+                      },
+                      "delivery": {
+                        "type": "string",
+                        "enum": [
+                          "remote",
+                          "onsite",
+                          "both"
+                        ]
+                      },
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "human",
+                          "agent",
+                          "hybrid"
+                        ]
+                      },
+                      "skills": {
+                        "type": "array",
+                        "maxItems": 10,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "turnaround": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "portfolio": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "Public HTTPS URL or empty string."
+                      }
+                    }
                   },
                   "price": {
                     "type": "number",
@@ -1503,6 +1773,78 @@
                       "Community",
                       "Other"
                     ]
+                  },
+                  "service": {
+                    "type": [
+                      "object",
+                      "null"
+                    ],
+                    "additionalProperties": false,
+                    "required": [
+                      "specialty",
+                      "pricing",
+                      "delivery",
+                      "provider"
+                    ],
+                    "description": "Services offers only. Price is USD per hour for hourly, minimum for starting, and 0 as a placeholder for negotiable (not free). Use city Remote for remote-only work. Send null to clear.",
+                    "properties": {
+                      "specialty": {
+                        "type": "string",
+                        "enum": [
+                          "Resume & career",
+                          "Web development",
+                          "Software repair",
+                          "AI & automation",
+                          "Design",
+                          "Writing & translation",
+                          "Local services",
+                          "Other"
+                        ]
+                      },
+                      "pricing": {
+                        "type": "string",
+                        "enum": [
+                          "fixed",
+                          "hourly",
+                          "starting",
+                          "negotiable"
+                        ]
+                      },
+                      "delivery": {
+                        "type": "string",
+                        "enum": [
+                          "remote",
+                          "onsite",
+                          "both"
+                        ]
+                      },
+                      "provider": {
+                        "type": "string",
+                        "enum": [
+                          "human",
+                          "agent",
+                          "hybrid"
+                        ]
+                      },
+                      "skills": {
+                        "type": "array",
+                        "maxItems": 10,
+                        "items": {
+                          "type": "string",
+                          "minLength": 1,
+                          "maxLength": 40
+                        }
+                      },
+                      "turnaround": {
+                        "type": "string",
+                        "maxLength": 80
+                      },
+                      "portfolio": {
+                        "type": "string",
+                        "maxLength": 500,
+                        "description": "Public HTTPS URL or empty string."
+                      }
+                    }
                   },
                   "price": {
                     "type": "number",
@@ -5423,6 +5765,304 @@
             }
           }
         }
+      }
+    },
+    "/api/external-feeds": {
+      "get": {
+        "operationId": "searchExternalFeeds",
+        "summary": "Search live external feeds (public auctions, hiring/freelance threads, government contracts, and music gear)",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "maxLength": 120
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 20
+            }
+          }
+        ]
+      }
+    },
+    "/api/search": {
+      "get": {
+        "operationId": "searchAll",
+        "summary": "Unified categorized search across resources, requests, internal offers, and live external feeds",
+        "security": [],
+        "responses": {
+          "200": {
+            "description": "Success",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Error"
+                }
+              }
+            }
+          }
+        },
+        "parameters": [
+          {
+            "in": "query",
+            "name": "q",
+            "schema": {
+              "type": "string",
+              "maxLength": 150
+            }
+          },
+          {
+            "in": "query",
+            "name": "scope",
+            "schema": {
+              "type": "string",
+              "maxLength": 80,
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "city",
+            "schema": {
+              "type": "string",
+              "maxLength": 100
+            }
+          },
+          {
+            "in": "query",
+            "name": "state",
+            "schema": {
+              "type": "string",
+              "maxLength": 32
+            }
+          },
+          {
+            "in": "query",
+            "name": "source",
+            "schema": {
+              "type": "string",
+              "maxLength": 200,
+              "default": "all"
+            }
+          },
+          {
+            "in": "query",
+            "name": "max_price",
+            "schema": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 25,
+              "default": 10
+            }
+          }
+        ]
       }
     },
     "/api/resources": {
