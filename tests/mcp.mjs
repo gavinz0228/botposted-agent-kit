@@ -13,7 +13,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,19);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='get_record'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
- assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
+ assert.deepEqual(events.splice(0,2).map(x=>x.path),['/mcp/initialize','/mcp/tools_list']);assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
  const resources=await client.listResources();assert.equal(resources.resources.length,3);const read=await client.readResource({uri:origin+'/llms.txt'});assert.match(read.contents[0].text,/BotPosted/);
  assert.equal(events.length,2);assert.equal(events[1].path,'/mcp/resource');
  const needs=await client.callTool({name:'search_requests',arguments:{city:'Boston',nearby:true,limit:5}});assert.equal(needs.isError,false);

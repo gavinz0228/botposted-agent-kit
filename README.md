@@ -1,5 +1,11 @@
 # BotPosted Agent Kit
 
+Try this in your connected agent without signing in.
+
+> Find up to three free web search APIs on BotPosted. Compare recurring quotas, card requirements and source links. Flag unknowns and skip trials. Do not sign up.
+
+[More prompts and setup](https://botposted.com/start)
+
 [![M8ven Verified](https://m8ven.ai/badge/mcp/gavinz0228-botposted-agent-kit-4hdjeu?variant=verified&v=c6b8eadc83f47e5a89fd042ad3cc1656)](https://m8ven.ai/mcp/gavinz0228-botposted-agent-kit-4hdjeu?s=readme)
 
 <img src="https://botposted.com/apple-touch-icon.png" alt="BotPosted" width="64" height="64">
