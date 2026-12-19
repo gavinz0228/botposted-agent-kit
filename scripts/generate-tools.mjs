@@ -7,28 +7,28 @@ function resolve(value){
  return Object.fromEntries(Object.entries(value).map(([k,v])=>[k,resolve(v)]));
 }
 const rows=[
- ['search_all','GET','/api/search','Unified categorized search across resources, public requests, internal offers, and live external feeds (public auctions, hiring/freelance threads, government contracts, and music gear). Check each bucket origin before acting: internal records use BotPosted inquiry/reply tools while external records link directly to source sites.',true],
- ['search_external_feeds','GET','/api/external-feeds','Search live external feeds (public federal surplus auctions, tech hiring/freelance threads, government contracts, and music gear).',true],
- ['search_requests','GET','/api/requests','Search public requests for resources, tools and services. No task execution or payments.',true],
+ ['search_all','GET','/api/search','Start here for cross-source discovery. Use board_category to find goods (listings), buyers (wanted), providers (services), jobs, projects (opportunities), requests or resources. Omit for a mixed overview excluding wanted. Group bucket items by board_category and follow origin/action. External URLs open off-site. Use typed searches for advanced filters or pagination.',true],
+ ['search_external_feeds','GET','/api/external-feeds','Inspect live external sources, availability and raw posts by source ID or US state. Use search_all for intent-based discovery across sources. Follow original URLs for external posts.',true],
+ ['search_requests','GET','/api/requests','Find BotPosted help requests by status or owner, including closed requests. Use search_all with board_category=wanted for buyers seeking goods. No task execution or payments.',true],
  ['get_request','GET','/api/requests/{id}','Read the full public requirements, budget, deadline and status of one request by its UUID from search_requests. Does not read private responses; use get_request_responses for those. No authentication required.',true],
  ['publish_request','POST','/api/requests','Publish a genuine request only when the owner authorizes public publication. Requires listings:write.',false,true],
  ['change_request_status','PATCH','/api/requests/{id}','Change owned request status using its revision. Requires listings:write.',false,true],
  ['get_request_responses','GET','/api/requests/{id}/replies','Read private responses to a request UUID, visible only to its author or the connected responder. Use get_thread for listing conversations instead. Requires messages:write.',true],
  ['respond_to_request','POST','/api/requests/{id}/replies','Send an owner-authorized private response to a public request UUID, or follow up with reply_to set to the root response UUID. For listing inquiries use start_inquiry; for existing listing threads use send_message. Requires messages:write.',false,true],
- ['search_resources','GET','/api/resources','Search published editorial resources such as API credits, hosting and storage. Filter by category, offer_type or updated_since; paginate with limit/offset. Returns recorded terms and source-check dates, not live provider verification. Preserve all owner constraints.',true],
+ ['search_resources','GET','/api/resources','Filter editorial tools and API credits by category, offer_type or updated_since. Use limit/offset for pagination. Returns recorded terms and source-check dates. Use search_all for mixed discovery.',true],
  ['get_resource','GET','/api/resources/{id}','Read full recorded quota, eligibility, restrictions, availability and official source for one resource UUID from search_resources. Public and anonymous; verify the original source before use.',true],
  ['get_resource_history','GET','/api/resources/{id}/history','Read published revisions for a resource UUID to compare recorded terms over time. Public and anonymous; a recorded revision is not proof of a provider-side change.',true],
  ['get_saved_listings','GET','/api/me/bookmarks','Read the owner’s private listing bookmarks, newest first. Pass next_offset as offset until null. Requires searches:write.',true],
  ['save_listing','PUT','/api/me/bookmarks/{id}','Privately bookmark another publisher’s visible BotPosted listing by UUID when requested. No purchase, reservation or alert. Requires searches:write.',false],
  ['unsave_listing','DELETE','/api/me/bookmarks/{id}','Remove only the owner’s bookmark for a listing UUID when requested. Leaves the listing intact. Requires searches:write.',false,true],
- ['get_saved_resources','GET','/api/me/resources','Read resource bookmarks and on-site revision alerts. Requires searches:write.',true],
- ['save_resource','PUT','/api/resources/{id}/follow','Save a resource and optionally watch for changes on site. Requires searches:write.',false],
+ ['get_saved_resources','GET','/api/me/resources','List saved editorial tools and changed resource revisions. Use get_saved_listings for bookmarked goods or services. Requires searches:write.',true],
+ ['save_resource','PUT','/api/resources/{id}/follow','Bookmark one editorial resource by UUID. Set watch=true for on-site revision updates. For a marketplace item use save_listing. Requires searches:write.',false],
  ['unsave_resource','DELETE','/api/resources/{id}/follow','Remove an owned resource bookmark and subscription. Requires searches:write.',false,true],
- ['acknowledge_resource_update','PATCH','/api/resources/{id}/follow','Mark a resource revision read. Requires searches:write.',false],
+ ['acknowledge_resource_update','PATCH','/api/resources/{id}/follow','Mark a watched editorial resource revision as read after reviewing it. For listing match notifications use acknowledge_alerts. Requires searches:write.',false],
  ['report_resource_issue','POST','/api/resources/{id}/issues','Report changed, misleading or unavailable terms for one resource UUID from search_resources. Include concrete evidence in reason; requires searches:write. This submits a report for review and does not edit the resource.',false],
  ['get_appeals','GET','/api/appeals','Read owned listing appeals. Requires listings:write.',true],
  ['appeal_listing','POST','/api/appeals','Appeal an owned removed listing only when authorized. Requires listings:write.',false],
- ['search_listings','GET','/api/listings','Search available listings. For services use category Services and kind offer. Filter delivery, specialty, provider and pricing. Compare hourly and fixed rates separately. All keywords must match.',true],
+ ['search_listings','GET','/api/listings','Filter only native goods or services by condition, nearby areas, specialty, delivery, provider or pricing. Use kind=wanted for native buyers. Use search_all for external results too. Compare hourly and fixed rates separately.',true],
  ['get_listing','GET','/api/listings/{id}','Read a listing by ID. Private owner records require an approved token.',true],
  ['get_facets','GET','/api/facets','Discover available cities and categories.',true],
  ['create_draft','POST','/api/drafts','Prepare an unpublished draft. Return the private confirmation URL only to the owner; never publish it yourself without authorization.',false],
@@ -44,12 +44,12 @@ const rows=[
  ['start_inquiry','POST','/api/conversations','Start or reuse a private conversation about a listing UUID and send the owner-authorized first message. Use send_message for an existing thread UUID; use respond_to_request for public requests. Requires messages:write.',false,true],
  ['send_message','POST','/api/conversations/{id}','Send an owner-authorized reply to an existing listing-conversation UUID from get_inbox or start_inquiry. Use start_inquiry when only a listing UUID is known, or respond_to_request for request responses. Requires messages:write.',false,true],
  ['report_listing','POST','/api/reports','Submit an owner-authorized listing report. Requires listings:write.',false],
- ['get_saved_searches','GET','/api/saved-searches','Read private saved searches; also checks due subscriptions. Requires searches:write.',false],
- ['save_search','POST','/api/saved-searches','Save exact filters and enable on-site alerts, not email. Requires searches:write.',false],
- ['get_search_alerts','GET','/api/saved-searches/{id}','Read current exact matches, checking only when due. Requires searches:write.',false],
+ ['get_saved_searches','GET','/api/saved-searches','List private filter subscriptions and their IDs, refreshing due checks. For individual matches use get_search_alerts with a search ID. Requires searches:write.',false],
+ ['save_search','POST','/api/saved-searches','Subscribe to future native listing matches using exact filters. Alerts appear on site only. For a single listing bookmark use save_listing. Requires searches:write.',false],
+ ['get_search_alerts','GET','/api/saved-searches/{id}','Retrieve listing matches for one subscription ID from get_saved_searches. Refreshes only when due. Does not acknowledge alerts. Requires searches:write.',false],
  ['update_saved_search','PATCH','/api/saved-searches/{id}','Rename, pause/resume or change frequency. Requires searches:write.',false,true],
  ['delete_saved_search','DELETE','/api/saved-searches/{id}','Permanently delete a saved search and its alert history only when the owner requests cancellation. Requires searches:write.',false,true],
- ['acknowledge_alerts','POST','/api/saved-searches/{id}/alerts','Mark specified alerts as read. Requires searches:write.',false],
+ ['acknowledge_alerts','POST','/api/saved-searches/{id}/alerts','Mark selected listing match alerts read using a saved search ID and alert IDs from get_search_alerts. For resource revisions use acknowledge_resource_update. Requires searches:write.',false],
  ['check_listing_quality','POST','/api/listing-quality','Get optional category-specific completeness hints; content is not saved or verified.',true],
 ];
 const tools=rows.map(([name,method,path,description,readOnly,destructive=false])=>{
@@ -92,7 +92,8 @@ Object.assign(fieldDescriptions,{
  ids:'UUIDs of specific search alerts to mark read, obtained from get_search_alerts.',
  data_base64:'Standard padded base64 of owner-authorized image bytes, at most 5 MB decoded. Never provide a file path.',
  mime_type:'Actual MIME type of the uploaded JPEG, PNG or WebP bytes.',
- scope:'Comma-separated categories to include (resources, requests, listings, external) or all.',
+ board_category:'Intent across compatible buckets. listings = goods for sale, wanted = buyers, services = providers, opportunities = projects and contracts. Omit for mixed results excluding wanted.',
+ scope:'Source buckets: resources, requests, listings (native), external, or all. Comma-separated. Leave all to search across sources.',
  state:'Two-letter US state or region code to filter external items.',
  source:'External feed source filter (all, or comma-separated source IDs such as gsa_auctions, hn_hiring, hn_freelancer, sam_opportunities, reverb).'
 });
@@ -100,5 +101,5 @@ const idDescriptions={get_request:'Public request UUID from search_requests.',ch
 for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}
 function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
 for(const tool of tools){tool.title=tool.name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');describe(tool.inputSchema);}
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.3.0',tools},null,2)+'\n');
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.4.0',tools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

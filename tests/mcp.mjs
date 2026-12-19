@@ -88,3 +88,13 @@ test('listing bookmarks route through scoped private MCP tools',async()=>{
    assert.deepEqual(result.structuredContent,{method,path:origin+'/api/me/bookmarks'+suffix});
  }
 });
+
+test('search_all passes category to HTTP and rejects unknown values',async()=>{
+ const calls=[];
+ const run=async board_category=>(await (await handleMcp(request('tools/call',{name:'search_all',arguments:{board_category}}),async req=>{
+   calls.push(req.url);return Response.json({buckets:{}});
+ })).json()).result;
+ assert.equal((await run('wanted')).isError,false);
+ assert.equal((await run('no-such-category')).isError,true);
+ assert.deepEqual(calls,[origin+'/api/search?board_category=wanted']);
+});

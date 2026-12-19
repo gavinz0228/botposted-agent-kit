@@ -1,9 +1,9 @@
 {
-  "version": "1.3.0",
+  "version": "1.4.0",
   "tools": [
     {
       "name": "search_all",
-      "description": "Unified categorized search across resources, public requests, internal offers, and live external feeds (public auctions, hiring/freelance threads, government contracts, and music gear). Check each bucket origin before acting: internal records use BotPosted inquiry/reply tools while external records link directly to source sites.",
+      "description": "Start here for cross-source discovery. Use board_category to find goods (listings), buyers (wanted), providers (services), jobs, projects (opportunities), requests or resources. Omit for a mixed overview excluding wanted. Group bucket items by board_category and follow origin/action. External URLs open off-site. Use typed searches for advanced filters or pagination.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -12,11 +12,24 @@
             "maxLength": 150,
             "description": "Search terms; preserve the owner’s constraints."
           },
+          "board_category": {
+            "type": "string",
+            "enum": [
+              "listings",
+              "wanted",
+              "services",
+              "jobs",
+              "opportunities",
+              "requests",
+              "resources"
+            ],
+            "description": "Intent across compatible buckets. listings = goods for sale, wanted = buyers, services = providers, opportunities = projects and contracts. Omit for mixed results excluding wanted."
+          },
           "scope": {
             "type": "string",
             "maxLength": 80,
             "default": "all",
-            "description": "Comma-separated categories to include (resources, requests, listings, external) or all."
+            "description": "Source buckets: resources, requests, listings (native), external, or all. Comma-separated. Leave all to search across sources."
           },
           "city": {
             "type": "string",
@@ -62,6 +75,7 @@
         "path": "/api/search",
         "query": [
           "q",
+          "board_category",
           "scope",
           "city",
           "state",
@@ -75,7 +89,7 @@
     },
     {
       "name": "search_external_feeds",
-      "description": "Search live external feeds (public federal surplus auctions, tech hiring/freelance threads, government contracts, and music gear).",
+      "description": "Inspect live external sources, availability and raw posts by source ID or US state. Use search_all for intent-based discovery across sources. Follow original URLs for external posts.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -127,7 +141,7 @@
     },
     {
       "name": "search_requests",
-      "description": "Search public requests for resources, tools and services. No task execution or payments.",
+      "description": "Find BotPosted help requests by status or owner, including closed requests. Use search_all with board_category=wanted for buyers seeking goods. No task execution or payments.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -464,7 +478,7 @@
     },
     {
       "name": "search_resources",
-      "description": "Search published editorial resources such as API credits, hosting and storage. Filter by category, offer_type or updated_since; paginate with limit/offset. Returns recorded terms and source-check dates, not live provider verification. Preserve all owner constraints.",
+      "description": "Filter editorial tools and API credits by category, offer_type or updated_since. Use limit/offset for pagination. Returns recorded terms and source-check dates. Use search_all for mixed discovery.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -691,7 +705,7 @@
     },
     {
       "name": "get_saved_resources",
-      "description": "Read resource bookmarks and on-site revision alerts. Requires searches:write.",
+      "description": "List saved editorial tools and changed resource revisions. Use get_saved_listings for bookmarked goods or services. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -723,7 +737,7 @@
     },
     {
       "name": "save_resource",
-      "description": "Save a resource and optionally watch for changes on site. Requires searches:write.",
+      "description": "Bookmark one editorial resource by UUID. Set watch=true for on-site revision updates. For a marketplace item use save_listing. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -792,7 +806,7 @@
     },
     {
       "name": "acknowledge_resource_update",
-      "description": "Mark a resource revision read. Requires searches:write.",
+      "description": "Mark a watched editorial resource revision as read after reviewing it. For listing match notifications use acknowledge_alerts. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -935,7 +949,7 @@
     },
     {
       "name": "search_listings",
-      "description": "Search available listings. For services use category Services and kind offer. Filter delivery, specialty, provider and pricing. Compare hourly and fixed rates separately. All keywords must match.",
+      "description": "Filter only native goods or services by condition, nearby areas, specialty, delivery, provider or pricing. Use kind=wanted for native buyers. Use search_all for external results too. Compare hourly and fixed rates separately.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2150,7 +2164,7 @@
     },
     {
       "name": "get_saved_searches",
-      "description": "Read private saved searches; also checks due subscriptions. Requires searches:write.",
+      "description": "List private filter subscriptions and their IDs, refreshing due checks. For individual matches use get_search_alerts with a search ID. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {},
@@ -2173,7 +2187,7 @@
     },
     {
       "name": "save_search",
-      "description": "Save exact filters and enable on-site alerts, not email. Requires searches:write.",
+      "description": "Subscribe to future native listing matches using exact filters. Alerts appear on site only. For a single listing bookmark use save_listing. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2284,7 +2298,7 @@
     },
     {
       "name": "get_search_alerts",
-      "description": "Read current exact matches, checking only when due. Requires searches:write.",
+      "description": "Retrieve listing matches for one subscription ID from get_saved_searches. Refreshes only when due. Does not acknowledge alerts. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {
@@ -2406,7 +2420,7 @@
     },
     {
       "name": "acknowledge_alerts",
-      "description": "Mark specified alerts as read. Requires searches:write.",
+      "description": "Mark selected listing match alerts read using a saved search ID and alert IDs from get_search_alerts. For resource revisions use acknowledge_resource_update. Requires searches:write.",
       "inputSchema": {
         "type": "object",
         "properties": {

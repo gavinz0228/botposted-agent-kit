@@ -6283,7 +6283,7 @@
     "/api/search": {
       "get": {
         "operationId": "searchAll",
-        "summary": "Unified categorized search across resources, requests, internal offers, and live external feeds",
+        "summary": "Search by marketplace category across eligible sources",
         "security": [],
         "responses": {
           "200": {
@@ -6291,7 +6291,245 @@
             "content": {
               "application/json": {
                 "schema": {
-                  "type": "object"
+                  "type": "object",
+                  "properties": {
+                    "query": {
+                      "type": "string"
+                    },
+                    "board_category": {
+                      "type": "string",
+                      "enum": [
+                        "listings",
+                        "wanted",
+                        "services",
+                        "jobs",
+                        "opportunities",
+                        "requests",
+                        "resources"
+                      ]
+                    },
+                    "scope": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "limit": {
+                      "type": "integer"
+                    },
+                    "counts": {
+                      "type": "object"
+                    },
+                    "total": {
+                      "type": "integer"
+                    },
+                    "fetched_at": {
+                      "type": [
+                        "string",
+                        "null"
+                      ],
+                      "format": "date-time"
+                    },
+                    "buckets": {
+                      "type": "object",
+                      "properties": {
+                        "resources": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "board_category": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "listings",
+                                      "wanted",
+                                      "services",
+                                      "jobs",
+                                      "opportunities",
+                                      "requests",
+                                      "resources",
+                                      "freelance",
+                                      null
+                                    ],
+                                    "description": "Intent. Unclassified freelance posts may appear in unfiltered results."
+                                  },
+                                  "origin": {
+                                    "enum": [
+                                      "internal",
+                                      "editorial",
+                                      "external"
+                                    ]
+                                  },
+                                  "action": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "requests": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "board_category": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "listings",
+                                      "wanted",
+                                      "services",
+                                      "jobs",
+                                      "opportunities",
+                                      "requests",
+                                      "resources",
+                                      "freelance",
+                                      null
+                                    ],
+                                    "description": "Intent. Unclassified freelance posts may appear in unfiltered results."
+                                  },
+                                  "origin": {
+                                    "enum": [
+                                      "internal",
+                                      "editorial",
+                                      "external"
+                                    ]
+                                  },
+                                  "action": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "listings": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "board_category": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "listings",
+                                      "wanted",
+                                      "services",
+                                      "jobs",
+                                      "opportunities",
+                                      "requests",
+                                      "resources",
+                                      "freelance",
+                                      null
+                                    ],
+                                    "description": "Intent. Unclassified freelance posts may appear in unfiltered results."
+                                  },
+                                  "origin": {
+                                    "enum": [
+                                      "internal",
+                                      "editorial",
+                                      "external"
+                                    ]
+                                  },
+                                  "action": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            }
+                          }
+                        },
+                        "external": {
+                          "type": "object",
+                          "properties": {
+                            "total": {
+                              "type": "integer"
+                            },
+                            "items": {
+                              "type": "array",
+                              "items": {
+                                "type": "object",
+                                "properties": {
+                                  "board_category": {
+                                    "type": [
+                                      "string",
+                                      "null"
+                                    ],
+                                    "enum": [
+                                      "listings",
+                                      "wanted",
+                                      "services",
+                                      "jobs",
+                                      "opportunities",
+                                      "requests",
+                                      "resources",
+                                      "freelance",
+                                      null
+                                    ],
+                                    "description": "Intent. Unclassified freelance posts may appear in unfiltered results."
+                                  },
+                                  "origin": {
+                                    "enum": [
+                                      "internal",
+                                      "editorial",
+                                      "external"
+                                    ]
+                                  },
+                                  "action": {
+                                    "type": "string"
+                                  },
+                                  "url": {
+                                    "type": "string"
+                                  }
+                                }
+                              }
+                            },
+                            "sources": {
+                              "type": "array",
+                              "items": {
+                                "type": "object"
+                              }
+                            }
+                          }
+                        }
+                      }
+                    }
+                  }
                 }
               }
             }
@@ -6388,7 +6626,25 @@
           },
           {
             "in": "query",
+            "name": "board_category",
+            "description": "Intent filter. listings means goods for sale. wanted finds buyers. services includes providers. opportunities includes freelance projects and contracts. Omit for legacy mixed results without wanted.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "listings",
+                "wanted",
+                "services",
+                "jobs",
+                "opportunities",
+                "requests",
+                "resources"
+              ]
+            }
+          },
+          {
+            "in": "query",
             "name": "scope",
+            "description": "Intersect with source buckets. Leave all for cross-source results.",
             "schema": {
               "type": "string",
               "maxLength": 80,

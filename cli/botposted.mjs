@@ -4,16 +4,17 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-const VERSION='1.3.0';
+const VERSION='1.4.0';
 const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node 22+)
 
 Read and discover:
   botposted doctor [--offline]          Config, runtime, endpoint and auth checks
   botposted facets                     Discover cities/categories
   botposted resolve <UUID-or-URL>       Resolve listing/draft/thread/search/resource URL to ID
-  botposted search-all --q laptop [--scope all --city Queens --max-price 250 --limit 10]
+  botposted search-all --q laptop [--board-category listings] [--scope all --city Queens --max-price 250 --limit 10]
   botposted search --q laptop --city Queens --max-price 250 --kind offer
     Filters: --nearby true (opt-in named areas + approximate 25 km box; requires city) --category --condition --min-price --sort --limit --offset --demo
+  --board-category: listings | wanted | services | jobs | opportunities | requests | resources
   botposted feeds [--q text --source all --state NY --limit 20 --mix sources]
   botposted resources [--q text --category cat --offer-type type --updated-since ISO --limit N --offset N]
   botposted resource <id> | get <id> | me | mine [--limit N --offset N]
@@ -66,7 +67,7 @@ nonzero exit. --json is accepted everywhere; normal command output is already JS
 Pairing results intentionally contain one-time secrets: keep them private and out of logs.
 No automatic write retries. Pagination is explicit via --offset/--limit where supported.
 `;
-const strings=['base-url','file','q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby','offer-type','updated-since','revision','name','scopes','idempotency-key','scope','state','source','mix'];
+const strings=['base-url','file','q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby','offer-type','updated-since','revision','name','scopes','idempotency-key','scope','board-category','state','source','mix'];
 const booleans=['json','dry-run','publish','offline','help','version'];
 function fail(message,code='client_error',status){const error=Error(message);Object.assign(error,{code,status});throw error;}
 const options=Object.fromEntries([...strings.map(k=>[k,{type:'string'}]),...booleans.map(k=>[k,{type:'boolean'}])]);
@@ -143,7 +144,7 @@ async function main(){
  ({values:opts,positionals:pos}=parseArgs({options,allowPositionals:true}));command=pos.shift();
  if(opts.version){out({name:'botposted',version:VERSION});return;}
  if(!command||command==='help'||opts.help){if(opts.json)out({name:'botposted',version:VERSION,help:HELP});else console.log(HELP);return;}
- const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-listings':['limit','offset'],'save-listing':['dry-run'],'unsave-listing':['dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
+ const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','board-category','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-listings':['limit','offset'],'save-listing':['dry-run'],'unsave-listing':['dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
  for(const key of Object.keys(opts))if(![...common,...(specific[command]||[])].includes(key))fail(`Option --${key} is not supported by ${command}.`);
  const arity={'save-listing':1,'unsave-listing':1,resolve:1,get:1,resource:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
 
@@ -163,7 +164,7 @@ async function main(){
  const id=()=>encodeURIComponent(targetId(pos[0]));
  const page=keys=>{const q=new URLSearchParams();for(const k of keys)if(opts[k]!==undefined)q.set(k.replaceAll('-','_'),opts[k]);return q.size?'?'+q:'';};
  switch(command){
-  case 'search-all':path='/api/search'+page(['q','scope','city','state','source','max-price','limit']);break;
+  case 'search-all':path='/api/search'+page(['q','board-category','scope','city','state','source','max-price','limit']);break;
   case 'feeds':path='/api/external-feeds'+page(['source','q','state','limit','mix']);break;
   case 'search':path='/api/listings'+page(['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby']);break;
   case 'resources':path='/api/resources'+page(['q','category','offer-type','updated-since','limit','offset']);break;
