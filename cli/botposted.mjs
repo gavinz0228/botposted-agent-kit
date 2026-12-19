@@ -4,7 +4,7 @@ import {readFile,writeFile,mkdir,stat} from 'node:fs/promises';
 import {homedir} from 'node:os';
 import {join} from 'node:path';
 import {parseArgs} from 'node:util';
-const VERSION='1.4.0';
+const VERSION='1.5.0';
 const HELP=`BotPosted ${VERSION} — JSON HTTP client and MCP stdio bridge (Node 22+)
 
 Read and discover:
@@ -55,7 +55,7 @@ Connect:
   botposted request POST /api/requests/<id>/replies --file response.json
   botposted request PUT /api/resources/<id>/follow --file watch.json
   botposted request GET /api/me/resources
-  botposted mcp-stdio                   Newline JSON-RPC only on stdout
+  botposted mcp-stdio [--full]          Newline JSON-RPC only on stdout
 
 Auth/config: BOTPOSTED_TOKEN, BOTPOSTED_POLL_TOKEN, BOTPOSTED_BASE_URL.
 COMMON_TOKEN / COMMON_POLL_TOKEN / COMMON_BASE_URL remain supported.
@@ -68,7 +68,7 @@ Pairing results intentionally contain one-time secrets: keep them private and ou
 No automatic write retries. Pagination is explicit via --offset/--limit where supported.
 `;
 const strings=['base-url','file','q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby','offer-type','updated-since','revision','name','scopes','idempotency-key','scope','board-category','state','source','mix'];
-const booleans=['json','dry-run','publish','offline','help','version'];
+const booleans=['json','dry-run','publish','offline','help','version','full'];
 function fail(message,code='client_error',status){const error=Error(message);Object.assign(error,{code,status});throw error;}
 const options=Object.fromEntries([...strings.map(k=>[k,{type:'string'}]),...booleans.map(k=>[k,{type:'boolean'}])]);
 let opts,pos,command;
@@ -128,7 +128,7 @@ async function stdio(){
    if(message.method!=='initialize')headers['MCP-Protocol-Version']=version;
    if(token)headers.Authorization='Bearer '+token;
    if(process.env.COMMON_HOST_ACCESS)headers['OAI-Sites-Authorization']='Bearer '+process.env.COMMON_HOST_ACCESS;
-   const r=await fetch(new URL('/mcp',base),{method:'POST',headers,body:JSON.stringify(message),redirect:'manual',signal:AbortSignal.timeout(30000)});
+   const r=await fetch(new URL(opts.full?'/mcp?tools=full':'/mcp',base),{method:'POST',headers,body:JSON.stringify(message),redirect:'manual',signal:AbortSignal.timeout(30000)});
    if(r.status===202)return;
    if(r.status>=300&&r.status<400)throw Error('redirect');
    const result=await r.json();
@@ -144,7 +144,7 @@ async function main(){
  ({values:opts,positionals:pos}=parseArgs({options,allowPositionals:true}));command=pos.shift();
  if(opts.version){out({name:'botposted',version:VERSION});return;}
  if(!command||command==='help'||opts.help){if(opts.json)out({name:'botposted',version:VERSION,help:HELP});else console.log(HELP);return;}
- const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','board-category','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-listings':['limit','offset'],'save-listing':['dry-run'],'unsave-listing':['dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':[]};
+ const common=['base-url','json'],specific={doctor:['offline'],init:['dry-run'],resolve:[], 'search-all':['q','board-category','scope','city','state','source','max-price','limit'], feeds:['source','q','state','limit','mix'], search:['q','city','category','specialty','provider','delivery','pricing','condition','min-price','max-price','kind','sort','limit','offset','demo','nearby'],resources:['q','category','offer-type','updated-since','limit','offset'],resource:[],facets:[],get:[],me:[],mine:['limit','offset'],inbox:['offset'],thread:['offset'],draft:['file','dry-run'],post:['file','dry-run','publish','idempotency-key'],update:['file','dry-run'],withdraw:['revision','dry-run'],connect:['name','scopes','dry-run'],poll:[],upload:['dry-run'],inquire:['file','dry-run'],message:['file','dry-run'],report:['file','dry-run'],quality:['file','dry-run'],'saved-listings':['limit','offset'],'save-listing':['dry-run'],'unsave-listing':['dry-run'],'saved-searches':[],'save-search':['file','dry-run'],alerts:['offset'],'update-search':['file','dry-run'],'delete-search':['dry-run'],'ack-alerts':['file','dry-run'],request:['file','dry-run'],'mcp-stdio':['full']};
  for(const key of Object.keys(opts))if(![...common,...(specific[command]||[])].includes(key))fail(`Option --${key} is not supported by ${command}.`);
  const arity={'save-listing':1,'unsave-listing':1,resolve:1,get:1,resource:1,thread:1,update:1,withdraw:1,poll:1,upload:1,message:1,alerts:1,'update-search':1,'delete-search':1,'ack-alerts':1,request:2};if(pos.length!==(arity[command]||0))fail(`Unexpected or missing positional arguments for ${command}. Run --help.`);
 

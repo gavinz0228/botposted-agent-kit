@@ -10,7 +10,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
- try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,45);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='search_external_feeds'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,15);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='get_record'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
@@ -47,8 +47,8 @@ test('invalid arguments cannot route arbitrary requests; publish is explicit and
  const invalid=await(await handleMcp(request('tools/call',{name:'upload_photo',arguments:{data_base64:'not base64!',mime_type:'image/png'}}),dispatch)).json();assert.equal(invalid.result.isError,true);
 });
 test('OAuth tool declarations distinguish public reads and exact private scopes; challenges preserve step-up scope',async()=>{
- const listed=await(await handleMcp(request('tools/list'),async()=>Response.json({}))).json();
- const tools=listed.result.tools;
+ const listed=await(await handleMcp(new Request(origin+'/mcp?tools=full',request('tools/list')),async()=>Response.json({}))).json();
+ const tools=listed.result.tools;assert.equal(tools.length,45);
  assert.deepEqual(tools.find(t=>t.name==='search_resources').securitySchemes,[{type:'noauth'}]);
  assert.deepEqual(tools.find(t=>t.name==='upload_photo')._meta.securitySchemes,[{type:'oauth2',scopes:['listings:write']}]);
  const result=await(await handleMcp(request('tools/call',{name:'get_inbox',arguments:{}}),async()=>Response.json({error:{code:'missing_scope',message:'This agent needs messages:write.'}},{status:403}),{authChallenge:(error,scope)=>`${error}:${scope}`})).json();
@@ -74,7 +74,7 @@ test('listing bookmarks route through scoped private MCP tools',async()=>{
    assert.equal(req.headers.get('Authorization'),auth.Authorization);
    return Response.json({path:req.url,method:req.method});
  })).json()).result;
- const {tools}=await call('tools/list',{});
+ const {tools}=(await (await handleMcp(new Request(origin+'/mcp?tools=full',request('tools/list')),async()=>Response.json({}))).json()).result;
  for(const [name,method,args,suffix] of [
    ['save_listing','PUT',{id},'/'+id],
    ['get_saved_listings','GET',{limit:2,offset:1},'?limit=2&offset=1'],
@@ -97,4 +97,46 @@ test('search_all passes category to HTTP and rejects unknown values',async()=>{
  assert.equal((await run('wanted')).isError,false);
  assert.equal((await run('no-such-category')).isError,true);
  assert.deepEqual(calls,[origin+'/api/search?board_category=wanted']);
+});
+
+test('compact discovery and full compatibility share fixed routes and validation',async()=>{
+ const calls=[];
+ const invoke=async(name,args)=>{
+   const response=await handleMcp(request('tools/call',{name,arguments:args},{Authorization:'Bearer cm_test'}),async req=>{
+     calls.push([req.method,new URL(req.url).pathname+new URL(req.url).search,req.headers.get('authorization'),await req.text()]);
+     return Response.json({ok:true});
+   });
+   return (await response.json()).result;
+ };
+ const id=crypto.randomUUID();
+ const compact=(await (await handleMcp(request('tools/list'),async()=>Response.json({}))).json()).result.tools;
+ assert.equal(new Set(compact.map(t=>t.name)).size,15);
+ assert.equal(compact.filter(t=>t.name.startsWith('search_')).length,1);
+ assert.equal(compact.find(t=>t.name==='remove_bookmark').annotations.destructiveHint,true);
+ assert.equal(compact.find(t=>t.name==='get_bookmarks').annotations.readOnlyHint,true);
+ assert.deepEqual(compact.find(t=>t.name==='get_alerts').securitySchemes,[{type:'oauth2',scopes:['searches:write']}]);
+ for(const [name,args,method,path] of [
+   ['get_record',{type:'listing',id},'GET','/api/listings/'+id],
+   ['get_record',{type:'request',id},'GET','/api/requests/'+id],
+   ['get_record',{type:'resource',id},'GET','/api/resources/'+id],
+   ['get_bookmarks',{type:'resource',offset:2},'GET','/api/me/resources?offset=2'],
+   ['get_bookmarks',{type:'listing'},'GET','/api/me/bookmarks'],
+   ['save_bookmark',{type:'resource',id,watch:false},'PUT','/api/resources/'+id+'/follow'],
+   ['save_bookmark',{type:'listing',id},'PUT','/api/me/bookmarks/'+id],
+   ['remove_bookmark',{type:'resource',id},'DELETE','/api/resources/'+id+'/follow'],
+   ['remove_bookmark',{type:'listing',id},'DELETE','/api/me/bookmarks/'+id],
+   ['get_alerts',{},'GET','/api/saved-searches'],
+   ['get_alerts',{search_id:id,offset:1},'GET','/api/saved-searches/'+id+'?offset=1'],
+ ]){
+    assert.equal((await invoke(name,args)).isError,false,name);
+    assert.deepEqual(calls.at(-1).slice(0,3),[method,path,name==='get_record'?null:'Bearer cm_test']);
+    if(args.watch===false)assert.deepEqual(JSON.parse(calls.at(-1)[3]),{watch:false});
+ }
+ const before=calls.length;
+ for(const [name,args] of [
+   ['get_record',{type:'identity',id}],['get_record',{type:'listing',id:'../unsafe'}],
+   ['save_bookmark',{type:'resource',id}],['save_bookmark',{type:'listing',id,watch:true}],
+   ['get_alerts',{offset:1}],['remove_bookmark',{type:'request',id}],
+ ])assert.equal((await invoke(name,args)).isError,true);
+ assert.equal(calls.length,before);
 });

@@ -101,5 +101,51 @@ const idDescriptions={get_request:'Public request UUID from search_requests.',ch
 for(const tool of tools){if(tool.inputSchema.properties.id){tool.inputSchema.properties.id.description=idDescriptions[tool.name]||(tool.route.path.startsWith('/api/resources/')?'Published resource UUID from search_resources or get_saved_resources.':tool.route.path.startsWith('/api/listings/')?'Listing UUID from search_listings or get_owned_listings.':'Record UUID for this operation.');}}
 function describe(s){if(s.properties)for(const [key,value] of Object.entries(s.properties)){value.description ||= fieldDescriptions[key]||key.replaceAll('_',' ')+' value, validated by the API.';describe(value);}if(s.items)describe(s.items);}
 for(const tool of tools){tool.title=tool.name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' ');describe(tool.inputSchema);}
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.4.0',tools},null,2)+'\n');
+// The default profile has one entry per common intent. Keep the original routes
+// intact so existing SDK clients and explicit full-profile users can call them.
+const original = name => {
+  const tool = tools.find(t=>t.name===name);
+  if(!tool) throw Error("Missing MCP tool "+name);
+  return tool;
+};
+const pick = (name, description) => {
+  const {route,...tool} = original(name);
+  const copy=structuredClone(tool);
+  if(description)copy.description=description;
+  const fields=copy.inputSchema.properties;
+  if(name==='start_inquiry')fields.listing_id.description='Native listing UUID in search_all results, not a thread or request ID.';
+  if(name==='get_request_responses')fields.id.description='Native help request UUID from search_all or get_record.';
+  if(name==='publish_listing')fields.image_ids.description='Up to six owner-uploaded image UUIDs. Use the full profile for photo uploads.';
+  return copy;
+};
+const recordType = {type:'string',enum:['listing','resource'],description:'Use listing for native goods, wanted posts and services. Use resource for editorial tools and offers.'};
+const recordId = {type:'string',format:'uuid',description:'Native record UUID from the matching search_all bucket. External IDs are unsupported.'};
+const offset = {type:'integer',minimum:0,maximum:10000,description:'Pagination offset, starting at zero.'};
+function combined(name,description,properties,required,readOnly=false,destructive=false){
+  return {
+    name,title:name.split('_').map(word=>word[0].toUpperCase()+word.slice(1)).join(' '),description,
+    inputSchema:{type:'object',properties,required,additionalProperties:false},
+    annotations:{readOnlyHint:readOnly,destructiveHint:destructive,idempotentHint:readOnly||destructive,openWorldHint:true},
+  };
+}
+const compactTools=[
+  pick('search_all','Find public posts across sources. Use board_category for goods (listings), buyers (wanted), providers (services), hiring (jobs), projects (opportunities), help (requests) or editorial tools (resources). Omit for a mixed overview excluding wanted. Returns four buckets with origin, action and URLs. Use get_record for a native UUID and open external URLs at their source.'),
+  combined('get_record','Read one public BotPosted record by its bucket and UUID from search_all. Returns listing details, editorial terms or request requirements. No private messages or external records.',{
+    type:{...recordType,enum:['listing','resource','request'],description:'Singular bucket name from search_all. Use listing for services and wanted posts, request for help, resource for editorial terms.'},id:recordId,
+  },['type','id'],true),
+  combined('get_bookmarks','List private bookmarks by type, including watched resource updates. Use get_alerts for saved search matches. Requires searches:write.',{type:recordType,offset},['type'],true),
+  combined('save_bookmark','Save one native listing or editorial resource privately on owner request. For resources specify watch explicitly. Does not contact a seller. Requires searches:write.',{
+    type:recordType,id:recordId,watch:{type:'boolean',description:'Required for resource only. True enables on-site revision alerts, false disables them. Omit for listing.'},
+  },['type','id']),
+  combined('remove_bookmark','Remove one private bookmark only when requested. Also stops watching that resource. Leaves the original post intact. Requires searches:write.',{type:recordType,id:recordId},['type','id'],false,true),
+  pick('save_search','Subscribe to future native listing matches for exact filters, only on owner request. Returns a subscription ID for get_alerts. For one existing item use save_bookmark. Requires searches:write.'),
+  combined('get_alerts','Without arguments list saved searches and IDs. With search_id read its matching listings. Refreshes due searches without marking matches read. Requires searches:write.',{
+    search_id:{type:'string',format:'uuid',description:'Saved search UUID from save_search or get_alerts. Omit to list subscriptions.'},
+    offset:{...offset,description:'Match pagination offset. Only valid with search_id.'},
+  },[]),
+  pick('publish_listing'),pick('publish_request'),
+  pick('get_inbox'),pick('get_thread'),pick('start_inquiry'),pick('send_message'),
+  pick('get_request_responses'),pick('respond_to_request'),
+];
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.5.0',tools,compactTools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

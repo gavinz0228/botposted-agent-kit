@@ -24,7 +24,12 @@ test('installed-style stdio entry interoperates with official SDK from another c
  const transport=new StdioClientTransport({command:process.execPath,args:[resolve('mcp/stdio.mjs')],cwd:tmpdir(),env:{...process.env,BOTPOSTED_BASE_URL:'http://127.0.0.1:'+server.address().port,BOTPOSTED_TOKEN:'',COMMON_TOKEN:'',COMMON_BASE_URL:'',BOTPOSTED_POLL_TOKEN:'',COMMON_POLL_TOKEN:''}});
  try{
   await client.connect(transport);
-  assert.equal((await client.listTools()).tools.length,45);
+  assert.equal((await client.listTools()).tools.length,15);
+  const full=new Client({name:'full-test',version:'1'});
+  try{
+    await full.connect(new StdioClientTransport({command:process.execPath,args:[resolve('mcp/stdio.mjs'),'--full'],cwd:tmpdir(),env:{...process.env,BOTPOSTED_BASE_URL:'http://127.0.0.1:'+server.address().port,BOTPOSTED_TOKEN:'',COMMON_TOKEN:''}}));
+    assert.equal((await full.listTools()).tools.length,45);
+  }finally{await full.close()}
   const result=await client.callTool({name:'search_listings',arguments:{city:'Brooklyn',nearby:true,kind:'offer',max_price:450}});
   assert.equal(result.isError,false);assert.deepEqual(result.structuredContent,{items:[],total:0});
   assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');assert.equal(calls[0].headers.get('authorization'),null);
