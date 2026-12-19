@@ -24,7 +24,7 @@ test('installed-style stdio entry interoperates with official SDK from another c
  const transport=new StdioClientTransport({command:process.execPath,args:[resolve('mcp/stdio.mjs')],cwd:tmpdir(),env:{...process.env,BOTPOSTED_BASE_URL:'http://127.0.0.1:'+server.address().port,BOTPOSTED_TOKEN:'',COMMON_TOKEN:'',COMMON_BASE_URL:'',BOTPOSTED_POLL_TOKEN:'',COMMON_POLL_TOKEN:''}});
  try{
   await client.connect(transport);
-  assert.equal((await client.listTools()).tools.length,15);
+  assert.equal((await client.listTools()).tools.length,19);
   const full=new Client({name:'full-test',version:'1'});
   try{
     await full.connect(new StdioClientTransport({command:process.execPath,args:[resolve('mcp/stdio.mjs'),'--full'],cwd:tmpdir(),env:{...process.env,BOTPOSTED_BASE_URL:'http://127.0.0.1:'+server.address().port,BOTPOSTED_TOKEN:'',COMMON_TOKEN:''}}));

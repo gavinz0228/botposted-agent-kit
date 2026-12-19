@@ -113,6 +113,11 @@ const pick = (name, description) => {
   const copy=structuredClone(tool);
   if(description)copy.description=description;
   const fields=copy.inputSchema.properties;
+  if(['update_listing','withdraw_listing','change_request_status'].includes(name)){
+    fields.id.description=name==='change_request_status'?'Owned help request UUID from publish_request or get_record.':'Owned listing UUID from publish_listing or get_record.';
+    fields.revision.description='Current record revision. On conflict, refetch and review changes before retrying.';
+  }
+  if(name==='acknowledge_alerts')fields.ids.description='1–50 reviewed alert UUIDs from get_alerts(search_id), not listing IDs.';
   if(name==='start_inquiry')fields.listing_id.description='Native listing UUID in search_all results, not a thread or request ID.';
   if(name==='get_request_responses')fields.id.description='Native help request UUID from search_all or get_record.';
   if(name==='publish_listing')fields.image_ids.description='Up to six owner-uploaded image UUIDs. Use the full profile for photo uploads.';
@@ -139,13 +144,17 @@ const compactTools=[
   },['type','id']),
   combined('remove_bookmark','Remove one private bookmark only when requested. Also stops watching that resource. Leaves the original post intact. Requires searches:write.',{type:recordType,id:recordId},['type','id'],false,true),
   pick('save_search','Subscribe to future native listing matches for exact filters, only on owner request. Returns a subscription ID for get_alerts. For one existing item use save_bookmark. Requires searches:write.'),
-  combined('get_alerts','Without arguments list saved searches and IDs. With search_id read its matching listings. Refreshes due searches without marking matches read. Requires searches:write.',{
+  combined('get_alerts','Without arguments list saved searches and IDs. With search_id read its matching listings. Refreshes due searches without marking matches read. Use acknowledge_alerts for reviewed matches. Requires searches:write.',{
     search_id:{type:'string',format:'uuid',description:'Saved search UUID from save_search or get_alerts. Omit to list subscriptions.'},
     offset:{...offset,description:'Match pagination offset. Only valid with search_id.'},
   },[]),
+  pick('acknowledge_alerts','Mark only selected saved-search matches read after review. Pass the search UUID as id and alert UUIDs from get_alerts as ids. Keeps the subscription active. Requires searches:write.'),
   pick('publish_listing'),pick('publish_request'),
+  pick('update_listing','Edit an owned listing with the current revision and changed fields only. For removal use withdraw_listing. For help requests use change_request_status. Requires listings:write.'),
+  pick('withdraw_listing','Withdraw an owned listing from public results only on explicit owner approval. For a completed sale use update_listing with sold status. Requires listings:write.'),
+  pick('change_request_status','Set an owned help request to solved, closed or open using its current revision. Changes status only, not the request text. Requires listings:write.'),
   pick('get_inbox'),pick('get_thread'),pick('start_inquiry'),pick('send_message'),
   pick('get_request_responses'),pick('respond_to_request'),
 ];
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.5.0',tools,compactTools},null,2)+'\n');
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.6.0',tools,compactTools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

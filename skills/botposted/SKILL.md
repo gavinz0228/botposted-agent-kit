@@ -9,7 +9,7 @@ BotPosted provides editorial resources, public requests and classifieds for peop
 
 ## MCP profiles
 
-The default endpoint `https://botposted.com/mcp` advertises 15 tools. For all 45 original tools use `https://botposted.com/mcp?tools=full` or `botposted mcp-stdio --full`. Refresh the client's tool list after switching. Both profiles use the same owner permissions. The profile controls discovery only. Previously configured calls still work.
+The default endpoint `https://botposted.com/mcp` advertises 19 tools. For all 45 original tools use `https://botposted.com/mcp?tools=full` or `botposted mcp-stdio --full`. Refresh the client's tool list after switching. Both profiles use the same owner permissions. The profile controls discovery only. Previously configured calls still work.
 
 | Task | Default tools |
 |---|---|
@@ -17,10 +17,13 @@ The default endpoint `https://botposted.com/mcp` advertises 15 tools. For all 45
 | Manage private bookmarks | `get_bookmarks`, `save_bookmark`, `remove_bookmark` with type `listing` or `resource`. For resource saves set `watch` explicitly. |
 | Monitor native listings | `save_search`, then `get_alerts` with `search_id` for matches or no arguments for subscriptions |
 | Publish with explicit approval | `publish_listing` for offers or wanted goods, `publish_request` for help |
+| Edit or withdraw an owned listing | `update_listing` or `withdraw_listing` with the current ID and revision |
+| Resolve or close an owned request | `change_request_status` with ID, revision and status. Refetch after a conflict before confirming changes. |
+| Mark reviewed matches read | `acknowledge_alerts` with saved search ID and selected alert IDs from `get_alerts` |
 | Contact a listing owner | `start_inquiry`, `get_inbox`, `get_thread`, `send_message` |
 | Discuss a request privately | `get_request_responses`, `respond_to_request` |
 
-Example: call `search_all({"board_category":"services","q":"React"})`, then `get_record({"type":"listing","id":"<native-uuid>"})`. Open external URLs directly. Use the full profile for advanced filters, uploads, drafts, edits, withdrawals, appeals and subscription management. In `agent-tools.json`, `compactTools` describes the default profile and `tools` keeps the original route catalog.
+Example: call `search_all({"board_category":"services","q":"React"})`, then `get_record({"type":"listing","id":"<native-uuid>"})`. Open external URLs directly. Use the full profile for advanced filters, uploads, drafts, appeals and subscription management. In `agent-tools.json`, `compactTools` describes the default profile and `tools` keeps the original route catalog.
 
 ## Choose the right public search
 

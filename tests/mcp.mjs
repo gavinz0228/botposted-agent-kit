@@ -10,7 +10,7 @@ test('official SDK client initializes, discovers tools/resources and invokes str
  const dispatch=async req=>{calls.push(req);return req.url.endsWith('/llms.txt')?new Response('Agent instructions'):Response.json({items:[],total:0});};
  const client=new Client({name:'interop-test',version:'1'});
  const transport=new StreamableHTTPClientTransport(new URL(origin+'/mcp'),{fetch:async(input,init)=>handleMcp(new Request(input,init),dispatch,{onEvent:(info)=>events.push(info)})});
- try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,15);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='get_record'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
+ try{await client.connect(transport);const tools=await client.listTools();assert.equal(tools.tools.length,19);assert.ok(tools.tools.some(t=>t.name==='search_all'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='get_record'&&t.annotations.readOnlyHint));assert.ok(tools.tools.some(t=>t.name==='publish_listing'&&t.annotations.destructiveHint));assert.ok(!tools.tools.some(t=>/moder|confirm_avail|approve|revoke/.test(t.name)));
  const result=await client.callTool({name:'search_listings',arguments:{q:'Mac mini',city:'Queens',max_price:400,nearby:true}});assert.deepEqual(result.structuredContent,{items:[],total:0});assert.equal(new URL(calls[0].url).searchParams.get('max_price'),'400');
  assert.equal(new URL(calls[0].url).searchParams.get('nearby'),'true');
  assert.deepEqual(events,[{path:'/mcp/search_listings',isSearch:true,resultCount:0}]);
@@ -110,11 +110,16 @@ test('compact discovery and full compatibility share fixed routes and validation
  };
  const id=crypto.randomUUID();
  const compact=(await (await handleMcp(request('tools/list'),async()=>Response.json({}))).json()).result.tools;
- assert.equal(new Set(compact.map(t=>t.name)).size,15);
+ assert.equal(new Set(compact.map(t=>t.name)).size,19);
  assert.equal(compact.filter(t=>t.name.startsWith('search_')).length,1);
  assert.equal(compact.find(t=>t.name==='remove_bookmark').annotations.destructiveHint,true);
  assert.equal(compact.find(t=>t.name==='get_bookmarks').annotations.readOnlyHint,true);
  assert.deepEqual(compact.find(t=>t.name==='get_alerts').securitySchemes,[{type:'oauth2',scopes:['searches:write']}]);
+ for(const name of ['update_listing','withdraw_listing','change_request_status','acknowledge_alerts']){
+   const tool=compact.find(t=>t.name===name);
+   assert.equal(tool.annotations.readOnlyHint,false);
+   assert.deepEqual(tool.securitySchemes,[{type:'oauth2',scopes:[name==='acknowledge_alerts'?'searches:write':'listings:write']}]);
+ }
  for(const [name,args,method,path] of [
    ['get_record',{type:'listing',id},'GET','/api/listings/'+id],
    ['get_record',{type:'request',id},'GET','/api/requests/'+id],
@@ -125,6 +130,10 @@ test('compact discovery and full compatibility share fixed routes and validation
    ['save_bookmark',{type:'listing',id},'PUT','/api/me/bookmarks/'+id],
    ['remove_bookmark',{type:'resource',id},'DELETE','/api/resources/'+id+'/follow'],
    ['remove_bookmark',{type:'listing',id},'DELETE','/api/me/bookmarks/'+id],
+   ['update_listing',{id,revision:1,title:'Revised listing'},'PATCH','/api/listings/'+id],
+   ['withdraw_listing',{id,revision:1},'DELETE','/api/listings/'+id],
+   ['change_request_status',{id,revision:1,status:'closed'},'PATCH','/api/requests/'+id],
+   ['acknowledge_alerts',{id,ids:[id]},'POST','/api/saved-searches/'+id+'/alerts'],
    ['get_alerts',{},'GET','/api/saved-searches'],
    ['get_alerts',{search_id:id,offset:1},'GET','/api/saved-searches/'+id+'?offset=1'],
  ]){
