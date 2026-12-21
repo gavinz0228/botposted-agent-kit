@@ -44,5 +44,7 @@ test('named commands, explicit pagination and dry-run preserve method/body witho
     ['DELETE','/api/me/bookmarks/'+id,'Bearer cm_private-test']]);
   await exec(process.execPath,[cli,'search-all','--board-category','services','--q','React'],config);
   assert.equal(requests.at(-1).path,'/api/search?q=React&board_category=services');
+  await exec(process.execPath,[cli,'changes','--cursor','abc|def|1','--limit','5'],config);
+  assert.equal(requests.at(-1).path,'/api/resources/changes?cursor=abc%7Cdef%7C1&limit=5');
  }finally{server.closeAllConnections();await new Promise(resolve=>server.close(resolve));await rm(dir,{recursive:true,force:true});}
 });

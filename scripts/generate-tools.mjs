@@ -156,5 +156,5 @@ const compactTools=[
   pick('get_inbox'),pick('get_thread'),pick('start_inquiry'),pick('send_message'),
   pick('get_request_responses'),pick('respond_to_request'),
 ];
-writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.7.0',tools,compactTools},null,2)+'\n');
+writeFileSync('api/agent-tools.json',JSON.stringify({version:'1.8.0',tools,compactTools},null,2)+'\n');
 console.log(`Generated ${tools.length} agent tools.`);

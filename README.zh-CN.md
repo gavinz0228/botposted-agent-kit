@@ -149,3 +149,9 @@ npm run generate
 | 移除 | `unsave_listing` | `botposted unsave-listing <id>` | `DELETE /api/me/bookmarks/{id}` |
 
 收藏和移除都可安全重试，无需请求体。按收藏时间倒序返回，每页默认 25 条，最多 100 条。把 `next_offset` 传给下一页的 `offset`，直到返回 null。过期或撤回的帖子不显示。收藏不会联系卖家、预订商品或开启提醒。移除收藏不影响原帖。
+
+## 资源增量更新
+
+[公开资源清单](https://github.com/gavinz0228/awesome-free-ai-agent-resources) · [免绑卡方案](https://botposted.com/resources/topics/no-credit-card)
+
+通过 `botposted changes --since 2026-12-01T00:00:00Z` 从指定日期读取。每页处理后保存 cursor，后续用 `botposted changes --cursor "$CURSOR"`。按 ID 和版本去重。已撤下的记录不返回。邮件订阅仅由本人在网站管理。

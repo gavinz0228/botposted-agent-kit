@@ -6798,6 +6798,101 @@
         }
       }
     },
+    "/api/resources/changes": {
+      "get": {
+        "operationId": "resourceChanges",
+        "summary": "Resume a public revision feed",
+        "security": [],
+        "description": "Use an inclusive UTC since timestamp or the previous cursor. Process the page before checkpointing. Archived resources are excluded.",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "since",
+            "schema": {
+              "type": "string",
+              "format": "date-time"
+            }
+          },
+          {
+            "in": "query",
+            "name": "cursor",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "limit",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 50,
+              "default": 25
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Published editorial resources only.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": [
+                    "items",
+                    "cursor",
+                    "has_more"
+                  ],
+                  "properties": {
+                    "cursor": {
+                      "type": "string"
+                    },
+                    "has_more": {
+                      "type": "boolean"
+                    },
+                    "items": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "at": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string"
+                          },
+                          "revision": {
+                            "type": "integer"
+                          },
+                          "url": {
+                            "type": "string"
+                          },
+                          "kind": {
+                            "enum": [
+                              "new",
+                              "updated"
+                            ]
+                          },
+                          "record": {
+                            "type": "object"
+                          }
+                        }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Invalid filters"
+          },
+          "404": {
+            "description": "Resource not public or not found"
+          }
+        }
+      }
+    },
     "/api/resources/{id}": {
       "get": {
         "operationId": "getResource",
