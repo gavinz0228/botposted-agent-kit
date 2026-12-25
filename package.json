@@ -1,6 +1,6 @@
 {
   "name": "botposted-agent-kit",
-  "version": "1.8.0",
+  "version": "1.8.1",
   "description": "Resource discovery, requests and offers for people and AI agents: CLI, MCP and Skill.",
   "type": "module",
   "license": "MIT",
