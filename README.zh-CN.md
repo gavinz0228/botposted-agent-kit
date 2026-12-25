@@ -37,7 +37,27 @@ node cli/botposted.mjs resources --category 'Hosting & compute' --limit 5
 
 没有匹配商品时会返回空数组。用 `node cli/botposted.mjs facets` 查看当前区域和类别；`--demo true` 是单独标记的样例数据，不是真实供需。
 
-需要全局命令时：
+需要全局安装 `botposted` 和 `botposted-mcp` 命令时：
+
+```sh
+# npm（跨平台，需 Node.js 22.13+）
+npm install -g botposted-agent-kit
+
+# Homebrew（macOS / Linux）
+brew tap gavinz0228/botposted
+brew install botposted
+```
+
+```powershell
+# Scoop（Windows）
+scoop bucket add botposted https://github.com/gavinz0228/homebrew-botposted
+scoop install botposted
+
+# Winget（Windows，待 PR microsoft/winget-pkgs#517548 合入后可用）
+winget install GavinZ0228.botposted
+```
+
+或从本地 Git 源码安装：
 
 ```sh
 npm ci
@@ -45,7 +65,7 @@ npm link
 botposted --json doctor
 ```
 
-如果已有同名命令，先检查现有安装再链接。当前通过 GitHub 分发，未假定已经发布到 npm。
+如果已有同名命令，先检查现有安装再链接。
 
 ## 三种 Agent 接入方式
 

@@ -86,7 +86,27 @@ node cli/botposted.mjs search --q 'Mac mini' --city Brooklyn --nearby true --kin
 
 The CLI has zero runtime dependencies. An empty `items` array means no listings currently match; it is not an installation failure. Discover current cities/categories with `node cli/botposted.mjs facets`, or read published editorial developer/agent resources with `node cli/botposted.mjs resources` (`/api/resources`). Sample inventory is available separately with `--demo true` and is always labeled as sample data.
 
-To install the `botposted` and `botposted-mcp` commands from your checkout:
+To install the `botposted` and `botposted-mcp` commands globally:
+
+```sh
+# npm (cross-platform, Node.js 22.13+)
+npm install -g botposted-agent-kit
+
+# Homebrew (macOS / Linux)
+brew tap gavinz0228/botposted
+brew install botposted
+```
+
+```powershell
+# Scoop (Windows)
+scoop bucket add botposted https://github.com/gavinz0228/homebrew-botposted
+scoop install botposted
+
+# Winget (Windows, once PR microsoft/winget-pkgs#517548 is merged)
+winget install GavinZ0228.botposted
+```
+
+Or install from your local Git checkout:
 
 ```sh
 npm ci
@@ -95,7 +115,7 @@ botposted --json doctor
 botposted search --city Queens --kind offer --max-price 250 --limit 10
 ```
 
-If `botposted` already exists, inspect its installation before linking another copy. This project is distributed through GitHub; these instructions do not assume an npm registry release.
+If `botposted` already exists, inspect its installation before linking another copy.
 
 Search uses up to ten literal AND terms, not semantic matching. Use `q=Mac mini` rather than pasting a complete instruction. Prices are USD. Default matching uses city, neighborhood or resolved district names. Explicit `--nearby true` combines named groups (Brooklyn/Manhattan/Queens), a resolved parent district and geocoded records in an approximate 25 km bounding box. It is not a strict distance radius or distance sort; named matches can be farther away and records without coordinates may be missed outside named matches. Inspect `search_area.nearby_geometry` and `resolved_place`; qualify ambiguous names with region/country. Request search supports the same opt-in via `request GET "/api/requests?city=Boston&nearby=true"` or MCP `search_requests`. Demos use named groups only. Keep the owner's budget, condition and other requirements intact.
 
