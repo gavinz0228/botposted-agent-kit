@@ -1,3 +1,4 @@
+import pkg from '../package.json' with {type:'json'};
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
 import {execFile} from 'node:child_process';
@@ -10,7 +11,9 @@ const exec=promisify(execFile),cli=resolve('cli/botposted.mjs');
 const id='12345678-1234-4123-8123-123456789abc';
 const env={...process.env,BOTPOSTED_TOKEN:'',COMMON_TOKEN:'',BOTPOSTED_BASE_URL:'',COMMON_BASE_URL:'',BOTPOSTED_POLL_TOKEN:'',COMMON_POLL_TOKEN:'',COMMON_HOST_ACCESS:''};
 test('CLI works from another cwd, resolves URLs, provides offline doctor and never prints a configured token',async()=>{
- const doctor=JSON.parse((await exec(process.execPath,[cli,'--json','doctor','--offline'],{cwd:tmpdir(),env:{...env,BOTPOSTED_TOKEN:'cm_private-test'}})).stdout);assert.equal(doctor.auth.present,true);assert.ok(!JSON.stringify(doctor).includes('cm_private-test'));
+ const doctor=JSON.parse((await exec(process.execPath,[cli,'--json','doctor','--offline'],{cwd:tmpdir(),env:{...env,BOTPOSTED_TOKEN:'cm_private-test'}})).stdout);assert.equal(doctor.version,pkg.version);
+ assert.equal(pkg.bin[pkg.name],pkg.bin.botposted);
+ assert.equal(doctor.auth.present,true);assert.ok(!JSON.stringify(doctor).includes('cm_private-test'));
  const resolved=JSON.parse((await exec(process.execPath,[cli,'resolve','https://botposted.com/listings/'+id],{cwd:tmpdir(),env})).stdout);assert.equal(resolved.id,id);
  const resolvedResource=JSON.parse((await exec(process.execPath,[cli,'resolve','https://botposted.com/resources/'+id],{cwd:tmpdir(),env})).stdout);assert.equal(resolvedResource.id,id);
  await assert.rejects(exec(process.execPath,[cli,'search','--token','cm_private-test'],{env}),e=>!e.stderr.includes('cm_private-test'));

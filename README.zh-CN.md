@@ -37,6 +37,8 @@ node cli/botposted.mjs resources --category 'Hosting & compute' --limit 5
 
 没有匹配商品时会返回空数组。用 `node cli/botposted.mjs facets` 查看当前区域和类别；`--demo true` 是单独标记的样例数据，不是真实供需。
 
+使用 Node.js 22.13+ 和 Agent Kit 1.8.2 或更新版本，可直接运行 `npx botposted-agent-kit --json doctor`。使用 1.8.1 时请运行 `npx -p botposted-agent-kit@1.8.1 botposted --json doctor`。
+
 需要全局安装 `botposted` 和 `botposted-mcp` 命令时：
 
 ```sh

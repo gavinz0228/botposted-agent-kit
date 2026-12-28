@@ -86,6 +86,8 @@ node cli/botposted.mjs search --q 'Mac mini' --city Brooklyn --nearby true --kin
 
 The CLI has zero runtime dependencies. An empty `items` array means no listings currently match; it is not an installation failure. Discover current cities/categories with `node cli/botposted.mjs facets`, or read published editorial developer/agent resources with `node cli/botposted.mjs resources` (`/api/resources`). Sample inventory is available separately with `--demo true` and is always labeled as sample data.
 
+Try `npx botposted-agent-kit --json doctor` with Node.js 22.13+ and Agent Kit 1.8.2 or later. For 1.8.1, use `npx -p botposted-agent-kit@1.8.1 botposted --json doctor`.
+
 To install the `botposted` and `botposted-mcp` commands globally:
 
 ```sh
